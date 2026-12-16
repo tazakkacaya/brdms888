@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { fmtDate } from '../lib/format';
+const diary = (await getCollection('diary')).filter((e) => !e.data.draft).map((e) => ({ kind: 'Diary', href: `/diary/${e.id}/`, title: e.data.title, date: e.data.date }));
+const albums = (await getCollection('albums')).map((e) => ({ kind: 'Album', href: `/albums/${e.id}/`, title: e.data.title, date: e.data.date }));
+const all = [...diary, ...albums].sort((a, b) => b.date.getTime() - a.date.getTime());
+const years = [...new Set(all.map((e) => e.date.getFullYear()))];
+---
+<Base title="Archive">
+  <div class="page-head">
+    <p class="mono">Archive</p>
+    <h1>Archive</h1>
+    <p class="lead">Semua entri berdasarkan tanggal.</p>
+  </div>
+  {years.map((y) => (
+    <section>
+      <h2 class="archive-year">{y}</h2>
+      <ul class="archive-list">
+        {all.filter((e) => e.date.getFullYear() === y).map((e) => (
+          <li><span class="meta">{fmtDate(e.date)}</span><span class="meta">{e.kind}</span><a href={e.href}>{e.title}</a></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</Base>

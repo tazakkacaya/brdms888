@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F9FC"/><stop offset="1" stop-color="#8DB6E5"/></linearGradient>
+<pattern id="d" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.6" fill="#173B67" opacity=".28"/></pattern></defs>
+<rect width="600" height="800" fill="url(#g)"/><circle cx="537" cy="506" r="135" fill="#173B67" opacity="0.25"/><circle cx="459" cy="294" r="66" fill="#173B67" opacity="0.12"/><circle cx="524" cy="428" r="90" fill="#173B67" opacity="0.18"/><circle cx="155" cy="500" r="155" fill="#173B67" opacity="0.12"/>
+<rect y="569" width="600" height="231" fill="#173B67" opacity=".35"/>
+<rect width="600" height="800" fill="url(#d)"/>
+<text x="300" y="400" text-anchor="middle" font-family="monospace" font-size="21" fill="#173B67" opacity=".75">DUMMY PHOTO 05</text>
+</svg>

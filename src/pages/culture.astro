@@ -1,0 +1,46 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Meter from '../components/Meter.astro';
+import { byDateDesc } from '../lib/format';
+const items = (await getCollection('culture')).sort(byDateDesc);
+const now = items.filter((i) => i.data.status === 'now');
+const rated = items.filter((i) => i.data.meter);
+---
+<Base title="Culture">
+  <div class="page-head">
+    <p class="mono">Culture</p>
+    <h1>Culture</h1>
+    <p class="lead">Buku, film, musik, puzzle, tempat, dan kegiatan. Tiap review punya Boredom Meter.</p>
+  </div>
+
+  <h2>Currently into</h2>
+  <div class="culture-grid">
+    {now.map((c) => (
+      <article class="panel"><div class="panel-title"><span>{c.data.type}</span><span>now</span></div>
+        <div class="panel-body culture-item">
+          <div><h3>{c.data.title}</h3><p class="meta">{c.data.creator}</p><p>{c.data.note}</p></div>
+          {c.data.meter && <Meter score={c.data.meter} />}
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <h2 style="margin-top:36px">Boredom Meter</h2>
+  <p>Meter = seberapa ampuh hal itu mengusir bosan (1 sampai 5). Stempel = seberapa bosan saya waktu mulai. <span class="sticker">draft: arti final belum diputuskan</span></p>
+  <div class="culture-grid">
+    {rated.map((c) => (
+      <article class="panel"><div class="panel-title"><span>{c.data.type}</span><span>{c.data.status}</span></div>
+        <div class="panel-body culture-item">
+          <div>
+            <h3>{c.data.title}</h3>
+            <p class="meta">{c.data.creator}</p>
+            <p>{c.data.note}</p>
+            {c.data.boredAtStart && <span class="stamp">bored at start: {c.data.boredAtStart}</span>}
+          </div>
+          <Meter score={c.data.meter!} />
+        </div>
+      </article>
+    ))}
+  </div>
+</Base>

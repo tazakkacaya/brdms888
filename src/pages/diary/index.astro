@@ -1,0 +1,40 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { fmtDate, byDateDesc } from '../../lib/format';
+const posts = (await getCollection('diary')).filter((e) => !e.data.draft).sort(byDateDesc);
+const cats = [...new Set(posts.map((p) => p.data.category))];
+---
+<Base title="Diary">
+  <div class="page-head">
+    <p class="mono">Diary</p>
+    <h1>Diary</h1>
+    <p class="lead">Catatan harian, daftar, dan hal kecil yang layak disimpan. Campur Indonesia dan English.</p>
+  </div>
+  <div class="chips" role="group" aria-label="Filter by category">
+    <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
+    {cats.map((c) => <button class="chip" type="button" data-filter={c} aria-pressed="false">{c}</button>)}
+  </div>
+  <div id="list">
+    {posts.map((p) => (
+      <article class="entry-row" data-category={p.data.category}>
+        <div class="meta">{fmtDate(p.data.date)}<br />{p.data.category}</div>
+        <div>
+          <h2><a href={`/diary/${p.id}/`}>{p.data.title}</a></h2>
+          <p>{p.data.excerpt}</p>
+        </div>
+        <a class="go" href={`/diary/${p.id}/`} aria-label={`Read ${p.data.title}`}>→</a>
+      </article>
+    ))}
+  </div>
+  <p><a href="/archive/">Archive</a> / <a href="/random/">Random entry</a></p>
+</Base>
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const rows = document.querySelectorAll<HTMLElement>('[data-category]');
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+    const f = chip.dataset.filter;
+    rows.forEach((r) => { r.hidden = f !== 'all' && r.dataset.category !== f; });
+  }));
+</script>

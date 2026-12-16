@@ -1,0 +1,36 @@
+<dialog class="lightbox" id="lb" aria-label="Photo viewer">
+  <div class="lb-inner">
+    <img id="lb-img" src="" alt="" />
+    <div class="lb-bar">
+      <button class="btn ghost" id="lb-prev" type="button" aria-label="Previous photo">Prev</button>
+      <span class="meta" id="lb-count"></span>
+      <button class="btn ghost" id="lb-next" type="button" aria-label="Next photo">Next</button>
+      <button class="btn" id="lb-close" type="button">Close</button>
+      <p id="lb-cap"></p>
+    </div>
+  </div>
+</dialog>
+<script>
+  const dlg = document.getElementById('lb') as HTMLDialogElement;
+  const img = document.getElementById('lb-img') as HTMLImageElement;
+  const cap = document.getElementById('lb-cap')!;
+  const count = document.getElementById('lb-count')!;
+  const thumbs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-photo]'));
+  let i = 0;
+  const show = (n: number) => {
+    i = (n + thumbs.length) % thumbs.length;
+    const t = thumbs[i];
+    img.src = t.dataset.src!; img.alt = t.dataset.alt ?? '';
+    cap.textContent = t.dataset.caption ?? '';
+    count.textContent = `${i + 1} / ${thumbs.length}`;
+  };
+  thumbs.forEach((t, n) => t.addEventListener('click', () => { show(n); dlg.showModal(); }));
+  document.getElementById('lb-prev')!.addEventListener('click', () => show(i - 1));
+  document.getElementById('lb-next')!.addEventListener('click', () => show(i + 1));
+  document.getElementById('lb-close')!.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(i - 1);
+    if (e.key === 'ArrowRight') show(i + 1);
+  });
+</script>

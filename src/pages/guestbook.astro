@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+const messages = [
+  { name: 'visitor_dummy', text: 'Contoh pesan yang sudah disetujui. Halo dari dummy!', date: '2026.12.15' },
+  { name: 'another_dummy', text: 'Pesan contoh kedua.', date: '2026.12.14' },
+];
+---
+<Base title="Guestbook">
+  <div class="page-head">
+    <p class="mono">Guestbook</p>
+    <h1>Guestbook</h1>
+    <p class="lead">Tinggalkan nama dan pesan. Pesan tampil setelah disetujui.</p>
+  </div>
+  <div class="notice" style="margin-bottom:20px">Demo: formulir ini belum tersambung ke penyimpanan. Backend moderasi dibuat di tahap berikutnya.</div>
+  <form class="guest" id="gb" novalidate>
+    <label>Nickname (required)<input name="nickname" required maxlength="40" autocomplete="nickname" /></label>
+    <label>Message (required)<textarea name="message" required rows="4" maxlength="500"></textarea></label>
+    <label>Website (optional)<input name="website" type="url" inputmode="url" placeholder="https://" /></label>
+    <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px" />
+    <button class="btn" type="submit">Send</button>
+    <p class="notice" id="gb-error" role="alert" hidden>Nickname dan message wajib diisi.</p>
+    <p class="notice" id="gb-ok" role="status" hidden>Message received. Pesanmu menunggu persetujuan sebelum tampil.</p>
+  </form>
+  <h2 style="margin-top:36px">Messages</h2>
+  {messages.map((m) => (
+    <div class="msg"><span class="meta">{m.name} / {m.date}</span><p>{m.text}</p></div>
+  ))}
+</Base>
+<script>
+  const form = document.getElementById('gb') as HTMLFormElement;
+  const ok = document.getElementById('gb-ok')!;
+  const err = document.getElementById('gb-error')!;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = new FormData(form);
+    const valid = String(d.get('nickname') ?? '').trim() && String(d.get('message') ?? '').trim();
+    err.hidden = Boolean(valid);
+    ok.hidden = !valid;
+    if (valid) form.reset();
+  });
+</script>

@@ -1,0 +1,16 @@
+---
+// Hand-drawn style gauge. score 1-5 -> needle angle from -80 to +80 degrees.
+const { score } = Astro.props;
+const angle = -80 + ((score - 1) / 4) * 160;
+---
+<span class="meter" role="img" aria-label={`Boredom Meter ${score} out of 5`}>
+  <svg viewBox="0 0 84 52" aria-hidden="true">
+    <path d="M6 46 A36 36 0 0 1 78 46" fill="none" stroke="#8DB6E5" stroke-width="7" stroke-linecap="round"/>
+    <path d="M6 46 A36 36 0 0 1 78 46" fill="none" stroke="#3569AC" stroke-width="2" stroke-dasharray="3 6"/>
+    <g transform={`translate(42 46) rotate(${angle})`}>
+      <path d="M0 0 L0 -32" stroke="#173B67" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <circle cx="42" cy="46" r="4.5" fill="#173B67"/>
+  </svg>
+  <small>{score}/5</small>
+</span>

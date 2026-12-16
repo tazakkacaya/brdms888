@@ -1,0 +1,18 @@
+---
+const { updated } = Astro.props;
+---
+<footer class="site-footer">
+  <div class="container">
+    <div>
+      <strong>BRDMS</strong> / BOREDOMS<br />
+      <span class="meta">A collection of nothing in particular.</span>
+    </div>
+    <ul>
+      <li><a href="/guestbook/">Guestbook</a></li>
+      <li><a href="/archive/">Archive</a></li>
+      <li><a href="/random/">Random entry</a></li>
+      <li><span class="meta">@boredoms888</span></li>
+    </ul>
+    <div class="meta">Last updated {updated ?? '2026.12.16'}<br />Made by hand, no AI.</div>
+  </div>
+</footer>

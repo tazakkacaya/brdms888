@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+const diary = (await getCollection('diary')).filter((e) => !e.data.draft).map((e) => `/diary/${e.id}/`);
+const albums = (await getCollection('albums')).map((e) => `/albums/${e.id}/`);
+const targets = JSON.stringify([...diary, ...albums]);
+---
+<Base title="Random entry">
+  <div class="page-head">
+    <h1>Random entry</h1>
+    <p class="lead">Memilih satu entri secara acak. Kalau tidak pindah otomatis, <a href="/archive/">buka arsip</a>.</p>
+  </div>
+  <script is:inline define:vars={{ targets }}>
+    const list = JSON.parse(targets);
+    if (list.length) location.replace(list[Math.floor(Math.random() * list.length)]);
+  </script>
+</Base>

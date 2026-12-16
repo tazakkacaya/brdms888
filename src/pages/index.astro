@@ -1,0 +1,116 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Meter from '../components/Meter.astro';
+import { fmtDate, byDateDesc } from '../lib/format';
+
+const diary = (await getCollection('diary')).filter((e) => !e.data.draft).sort(byDateDesc);
+const albums = (await getCollection('albums')).sort(byDateDesc);
+const culture = (await getCollection('culture')).sort(byDateDesc);
+const zine = (await getCollection('zine'))[0];
+const nowItems = culture.filter((c) => c.data.status === 'now');
+const photos = albums.flatMap((a) => a.data.photos.map((p) => ({ ...p, album: a.id }))).slice(0, 6);
+const latestDiary = diary[0];
+const latestAlbum = albums[0];
+---
+<Base updated={fmtDate(new Date('2026-12-16'))}>
+  <div class="home">
+    <div class="col">
+      <section class="panel profile m-profile" aria-labelledby="p-title">
+        <div class="panel-title" id="p-title">Profile</div>
+        <div class="panel-body">
+          <img class="avatar" src="/doodles/smile.svg" alt="Placeholder doodle avatar" />
+          <h3>boredoms888</h3>
+          <p>Dummy bio. Ganti dengan bio aslimu, dua atau tiga kalimat.</p>
+          <p class="meta">Status: gabut (dummy)</p>
+          <p class="meta">Interests: puzzle, zine, playlist, jalan-jalan</p>
+        </div>
+      </section>
+      <section class="panel m-links" aria-labelledby="l-title">
+        <div class="panel-title" id="l-title">Featured links</div>
+        <div class="panel-body">
+          <ul class="plain">
+            <li><a href="/zine/">The zine</a></li>
+            <li><a href="/archive/">Archive</a></li>
+            <li><a href="#">Friend's site (dummy)</a></li>
+          </ul>
+        </div>
+      </section>
+      <section class="panel m-guest" aria-labelledby="g-title">
+        <div class="panel-title" id="g-title">Guestbook</div>
+        <div class="panel-body">
+          <p>Mampir? Tinggalkan catatan.</p>
+          <a class="btn" href="/guestbook/">Leave a note</a>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="masthead m-masthead">
+        <h1>BRDMS</h1>
+        <p>A collection of nothing in particular.</p>
+        <div class="collage" aria-hidden="true">
+          <img src="/img/photo-01.svg" alt="" /><img src="/img/photo-02.svg" alt="" /><img src="/img/photo-03.svg" alt="" />
+        </div>
+        <img class="doodle" style="right:18px;top:14px" src="/doodles/star.svg" alt="" />
+        <img class="doodle" style="right:90px;bottom:10px;transform:rotate(12deg)" src="/doodles/arrow.svg" alt="" />
+      </section>
+
+      <section class="panel m-new" aria-labelledby="n-title">
+        <div class="panel-title" id="n-title">What's new?</div>
+        <div class="panel-body updates">
+          <article>
+            <span class="meta">Diary / {fmtDate(latestDiary.data.date)}</span>
+            <h3><a href={`/diary/${latestDiary.id}/`}>{latestDiary.data.title}</a></h3>
+            <p>{latestDiary.data.excerpt}</p>
+          </article>
+          <article>
+            <span class="meta">Album / {fmtDate(latestAlbum.data.date)}</span>
+            <h3><a href={`/albums/${latestAlbum.id}/`}>{latestAlbum.data.title}</a></h3>
+            <p>{latestAlbum.data.photos.length} photos</p>
+          </article>
+          <article>
+            <span class="meta">Zine / {fmtDate(zine.data.updated)}</span>
+            <h3><a href="/zine/">Issue #{zine.data.issue}: {zine.data.title}</a></h3>
+            <p>Status: {zine.data.status}</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel m-photos" aria-labelledby="ph-title">
+        <div class="panel-title" id="ph-title">Recent photos</div>
+        <div class="panel-body">
+          <div class="thumbs">
+            {photos.map((p) => (
+              <a href={`/albums/${p.album}/`}><img src={p.src} alt={p.alt} loading="lazy" /></a>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="panel m-into" aria-labelledby="c-title">
+        <div class="panel-title" id="c-title">Currently into</div>
+        <div class="panel-body">
+          {nowItems.map((c) => (
+            <div class="mini-item">
+              <span class="meta">{c.data.type}</span>
+              <strong>{c.data.title}</strong>
+              <span>{c.data.note}</span>
+              {c.data.meter && <div><Meter score={c.data.meter} /></div>}
+            </div>
+          ))}
+          <p><a href="/culture/">All culture notes</a></p>
+        </div>
+      </section>
+      <section class="panel m-activity" aria-labelledby="a-title">
+        <div class="panel-title" id="a-title">Recent activity</div>
+        <div class="panel-body">
+          <p class="meta">Last updated 2026.12.16</p>
+          <p><a class="btn ghost" href="/random/">Random entry</a></p>
+        </div>
+      </section>
+    </div>
+  </div>
+</Base>

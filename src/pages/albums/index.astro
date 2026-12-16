@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { fmtDate, byDateDesc } from '../../lib/format';
+const albums = (await getCollection('albums')).sort(byDateDesc);
+const cats = [...new Set(albums.map((a) => a.data.category))];
+---
+<Base title="Albums">
+  <div class="page-head">
+    <p class="mono">Albums / Photo archive</p>
+    <h1>Albums</h1>
+    <p class="lead">Seri foto dan koleksi visual.</p>
+  </div>
+  <div class="chips" role="group" aria-label="Filter by category">
+    <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
+    {cats.map((c) => <button class="chip" type="button" data-filter={c} aria-pressed="false">{c}</button>)}
+  </div>
+  <div class="cards">
+    {albums.map((a) => (
+      <article class="card" data-category={a.data.category}>
+        <a href={`/albums/${a.id}/`}><img src={a.data.cover} alt={`Cover of ${a.data.title}`} loading="lazy" /></a>
+        <span class="meta">{fmtDate(a.data.date)} / {a.data.photos.length} photos</span>
+        <h2><a href={`/albums/${a.id}/`}>{a.data.title}</a></h2>
+        <span class="sticker">{a.data.category}</span>
+      </article>
+    ))}
+  </div>
+</Base>
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const rows = document.querySelectorAll<HTMLElement>('[data-category]');
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+    const f = chip.dataset.filter;
+    rows.forEach((r) => { r.hidden = f !== 'all' && r.dataset.category !== f; });
+  }));
+</script>

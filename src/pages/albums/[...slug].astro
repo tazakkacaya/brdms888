@@ -1,0 +1,38 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import { fmtDate, byDateDesc } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const albums = (await getCollection('albums')).sort(byDateDesc);
+  return albums.map((album, i) => ({
+    params: { slug: album.id },
+    props: { album, newer: albums[i - 1], older: albums[i + 1] },
+  }));
+}
+const { album, newer, older } = Astro.props;
+const { Content } = await render(album);
+---
+<Base title={album.data.title}>
+  <p class="crumbs"><a href="/">Home</a> / <a href="/albums/">Albums</a> / {album.data.title}</p>
+  <div class="page-head">
+    <p class="meta">{fmtDate(album.data.date)}{album.data.location ? ` / ${album.data.location}` : ''}</p>
+    <h1>{album.data.title}</h1>
+    <div class="lead"><Content /></div>
+  </div>
+  <div class="gallery">
+    {album.data.photos.map((p) => (
+      <button type="button" data-photo data-src={p.src} data-alt={p.alt} data-caption={p.caption ?? ''}
+        aria-label={`Open photo: ${p.alt}`}>
+        <img src={p.src} alt={p.alt} loading="lazy" />
+      </button>
+    ))}
+  </div>
+  <div class="article end" style="max-width:none">
+    {older ? <a href={`/albums/${older.id}/`}>← {older.data.title}</a> : <span></span>}
+    <a href="/albums/">Back to albums</a>
+    {newer ? <a href={`/albums/${newer.id}/`}>{newer.data.title} →</a> : <span></span>}
+  </div>
+  <Lightbox />
+</Base>

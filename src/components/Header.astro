@@ -1,0 +1,20 @@
+---
+const links = [
+  ['Home', '/'], ['Diary', '/diary/'], ['Albums', '/albums/'],
+  ['Culture', '/culture/'], ['Zine', '/zine/'], ['About', '/about/'],
+];
+const path = Astro.url.pathname;
+const active = (href: string) => href === '/' ? path === '/' : path.startsWith(href);
+---
+<header class="site-header">
+  <div class="container">
+    <a class="wordmark" href="/"><img src="/favicon.svg" alt="" />BRDMS</a>
+    <nav aria-label="Primary">
+      <ul>
+        {links.map(([label, href]) => (
+          <li><a href={href} aria-current={active(href) ? 'page' : undefined}>{label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
