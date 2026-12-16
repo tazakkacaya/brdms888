@@ -1,12 +1,14 @@
 :root {
   --paper: #F7F9FC;
   --ice: #E4EFFB;
-  --sky: #8DB6E5;
-  --cobalt: #3569AC;
-  --navy: #173B67;
+  --baby: #B8D5F1;
+  --sky: #85B4E5;
+  --cobalt: #376BAF;
+  --navy: #183753;
   --line: #C9D6E6;
-  --accent-yellow: #FFE9A8;
-  --accent-pink: #F8D5E0;
+  --accent-yellow: #F4D77A;
+  --accent-pink: #F2DCE5;
+  --accent-mint: #D5E9DF;
   --display: 'Space Grotesk', system-ui, sans-serif;
   --body: 'IBM Plex Sans', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;

@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
-<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4EFFB"/><stop offset="1" stop-color="#8DB6E5"/></linearGradient>
-<pattern id="d" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.6" fill="#3569AC" opacity=".28"/></pattern></defs>
-<rect width="900" height="600" fill="url(#g)"/><circle cx="132" cy="253" r="149" fill="#3569AC" opacity="0.18"/><circle cx="892" cy="508" r="68" fill="#3569AC" opacity="0.12"/><circle cx="459" cy="411" r="119" fill="#3569AC" opacity="0.12"/><circle cx="838" cy="440" r="119" fill="#3569AC" opacity="0.25"/>
-<rect y="354" width="900" height="246" fill="#3569AC" opacity=".35"/>
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4EFFB"/><stop offset="1" stop-color="#85B4E5"/></linearGradient>
+<pattern id="d" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.6" fill="#376BAF" opacity=".28"/></pattern></defs>
+<rect width="900" height="600" fill="url(#g)"/><circle cx="132" cy="253" r="149" fill="#376BAF" opacity="0.18"/><circle cx="892" cy="508" r="68" fill="#376BAF" opacity="0.12"/><circle cx="459" cy="411" r="119" fill="#376BAF" opacity="0.12"/><circle cx="838" cy="440" r="119" fill="#376BAF" opacity="0.25"/>
+<rect y="354" width="900" height="246" fill="#376BAF" opacity=".35"/>
 <rect width="900" height="600" fill="url(#d)"/>
-<text x="450" y="300" text-anchor="middle" font-family="monospace" font-size="32" fill="#173B67" opacity=".75">DUMMY PHOTO 08</text>
+<text x="450" y="300" text-anchor="middle" font-family="monospace" font-size="32" fill="#183753" opacity=".75">DUMMY PHOTO 08</text>
 </svg>
