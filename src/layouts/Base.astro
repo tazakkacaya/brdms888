@@ -1,5 +1,6 @@
 ---
 import '@fontsource/mochiy-pop-one/400.css';
+import '@fontsource/anton/400.css';
 import '@fontsource/dotgothic16/400.css';
 import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/600.css';
@@ -21,7 +22,7 @@ const fullTitle = title ? `${title} / BRDMS` : 'BRDMS / BOREDOMS';
     <title>{fullTitle}</title>
   </head>
   <body>
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="riso-duotone" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".173 .933"/><feFuncG type="table" tableValues=".369 .941"/><feFuncB type="table" tableValues=".769 .941"/></feComponentTransfer></filter></svg>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="riso-duotone" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".173 .933"/><feFuncG type="table" tableValues=".369 .941"/><feFuncB type="table" tableValues=".769 .941"/></feComponentTransfer></filter><filter id="ink" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="9" result="m"/><feColorMatrix in="m" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -8 0 0 0 6.3" result="holes"/><feComposite in="d" in2="holes" operator="in"/></filter><filter id="ink-soft"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="2" result="m"/><feColorMatrix in="m" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -12 0 0 0 10" result="holes"/><feComposite in="SourceGraphic" in2="holes" operator="in"/></filter></svg>
     <a class="skip" href="#main">Skip to content</a>
     <Header />
     <main id="main"><div class="container"><slot /></div></main>
