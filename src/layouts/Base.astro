@@ -21,6 +21,7 @@ const fullTitle = title ? `${title} / BRDMS` : 'BRDMS / BOREDOMS';
     <title>{fullTitle}</title>
   </head>
   <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="riso-duotone" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".173 .933"/><feFuncG type="table" tableValues=".369 .941"/><feFuncB type="table" tableValues=".769 .941"/></feComponentTransfer></filter></svg>
     <a class="skip" href="#main">Skip to content</a>
     <Header />
     <main id="main"><div class="container"><slot /></div></main>
