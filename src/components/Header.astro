@@ -1,7 +1,7 @@
 ---
-const links = [
-  ['Home', '/'], ['Diary', '/diary/'], ['Albums', '/albums/'],
-  ['Culture', '/culture/'], ['Zine', '/zine/'], ['About', '/about/'],
+const links: [string, string, string?][] = [
+  ['Home', '/'], ['Diary', '/diary/', 'journal'], ['Albums', '/albums/', 'camera'],
+  ['Culture', '/culture/', 'lamp'], ['Zine', '/zine/', 'icon-b'], ['About', '/about/'],
 ];
 const path = Astro.url.pathname;
 const active = (href: string) => href === '/' ? path === '/' : path.startsWith(href);
@@ -11,8 +11,8 @@ const active = (href: string) => href === '/' ? path === '/' : path.startsWith(h
     <a class="wordmark" href="/"><img src="/logo.svg" alt="BOREDOMS (BRDMS), home" width="96" height="44" /></a>
     <nav aria-label="Primary">
       <ul>
-        {links.map(([label, href]) => (
-          <li><a href={href} aria-current={active(href) ? 'page' : undefined}>{label}</a></li>
+        {links.map(([label, href, icon]) => (
+          <li><a href={href} aria-current={active(href) ? 'page' : undefined}>{icon && <img class="nav-ic" src={`/doodles/${icon}.svg`} alt="" width="22" height="22" />}{label}</a></li>
         ))}
       </ul>
     </nav>
