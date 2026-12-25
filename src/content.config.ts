@@ -66,4 +66,18 @@ const zine = defineCollection({
   }),
 });
 
-export const collections = { diary, albums, culture, zine };
+// About: one file, src/content/about/index.md. Used by /about/ and the home profile panel.
+const about = defineCollection({
+  loader: glob({ pattern: 'index.md', base: './src/content/about' }),
+  schema: z.object({
+    handle: z.string(),
+    photo: z.string().optional(),
+    bio: z.string(),
+    status: z.string().optional(),
+    interests: z.array(z.string()).default([]),
+    favourites: z.array(z.string()).default([]),
+    links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
+  }),
+});
+
+export const collections = { diary, albums, culture, zine, about };

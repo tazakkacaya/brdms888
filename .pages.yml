@@ -113,3 +113,24 @@ content:
       - { name: availability, label: Cara mendapatkan, type: text, required: true }
       - { name: updated, label: Terakhir diupdate, type: date, required: true }
       - { name: body, label: Catatan editor, type: rich-text }
+
+  - name: about
+    label: About
+    type: file
+    path: src/content/about/index.md
+    format: yaml-frontmatter
+    fields:
+      - { name: handle, label: Nama / handle, type: string, required: true }
+      - { name: photo, label: Foto profil, type: image, description: "Kosongkan untuk tetap pakai mascot", options: { path: public/img/about } }
+      - { name: bio, label: Bio singkat, type: text, required: true, description: "2-3 kalimat, tampil di panel Profile di home dan di atas halaman About" }
+      - { name: status, label: Status, type: string, description: "Contoh: gabut, sibuk tesis" }
+      - { name: interests, label: Interests, type: string, list: true }
+      - { name: favourites, label: Favourites, type: string, list: true }
+      - name: links
+        label: Link Elsewhere
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Teks link, type: string, required: true }
+          - { name: url, label: URL, type: string, required: true }
+      - { name: body, label: Perkenalan panjang (halaman About), type: rich-text }

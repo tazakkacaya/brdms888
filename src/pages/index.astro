@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Meter from '../components/Meter.astro';
 import { fmtDate, byDateDesc } from '../lib/format';
@@ -12,6 +12,7 @@ const nowItems = culture.filter((c) => c.data.status === 'now');
 const photos = albums.flatMap((a) => a.data.photos.map((p) => ({ ...p, album: a.id }))).slice(0, 6);
 const latestDiary = diary[0];
 const latestAlbum = albums[0];
+const me = (await getEntry('about', 'index'))!.data;
 ---
 <Base updated={fmtDate(new Date('2026-12-16'))}>
   <div class="home">
@@ -19,11 +20,11 @@ const latestAlbum = albums[0];
       <section class="panel profile m-profile" aria-labelledby="p-title">
         <div class="panel-title" id="p-title">Profile</div>
         <div class="panel-body">
-          <img class="avatar" src="/mascot/mascot-face-sky.png" alt="BRDMS mascot face" />
-          <h3>boredoms888</h3>
-          <p>Dummy bio. Ganti dengan bio aslimu, dua atau tiga kalimat.</p>
-          <p class="meta">Status: gabut (dummy)</p>
-          <p class="meta">Interests: puzzle, zine, playlist, jalan-jalan</p>
+          <img class={me.photo ? 'avatar photo' : 'avatar'} src={me.photo || '/mascot/mascot-face-sky.png'} alt={me.photo ? `Foto ${me.handle}` : 'BRDMS mascot face'} />
+          <h3>{me.handle}</h3>
+          <p>{me.bio}</p>
+          {me.status && <p class="meta">Status: {me.status}</p>}
+          {me.interests.length > 0 && <p class="meta">Interests: {me.interests.join(', ')}</p>}
         </div>
       </section>
       <section class="panel m-links" aria-labelledby="l-title">
