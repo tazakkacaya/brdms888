@@ -53,7 +53,9 @@ content:
         fields:
           - { name: src, label: Foto, type: image, required: true, options: { path: public/img/albums } }
           - { name: alt, label: Deskripsi foto, type: string, required: true }
-          - { name: caption, label: Caption, type: string }
+          - { name: caption, label: Caption, type: string, description: "Pendek, tampil di bawah foto" }
+          - { name: time, label: Waktu, type: string, description: "Opsional, contoh: 08.10 atau jam 6 pagi" }
+          - { name: story, label: Cerita foto, type: text, description: "Muncul di catatan kuning saat foto diklik" }
       - { name: body, label: Cerita, type: rich-text }
 
   - name: culture

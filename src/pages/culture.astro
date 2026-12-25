@@ -6,6 +6,11 @@ import { byDateDesc } from '../lib/format';
 const items = (await getCollection('culture')).sort(byDateDesc);
 const now = items.filter((i) => i.data.status === 'now');
 const rated = items.filter((i) => i.data.meter);
+const ICON: Record<string, string> = { book: 'journal', film: 'camera', music: 'sparkle-big', puzzle: 'star-atom', place: 'arrow', activity: 'lamp' };
+const ROT = [-5, 4, -2, 6, -4, 3, -6, 2];
+const cols = 4;
+const rows = Math.ceil(items.length / cols);
+const place = (i: number) => ({ x: 3 + (i % cols) * 24 + ((i * 5) % 4), y: 5 + Math.floor(i / cols) * (86 / rows) + ((i * 7) % 5), r: ROT[i % ROT.length] });
 ---
 <Base title="Culture">
   <div class="page-head">
@@ -13,6 +18,29 @@ const rated = items.filter((i) => i.data.meter);
     <h1>Culture</h1>
     <p class="lead">Buku, film, musik, puzzle, tempat, dan kegiatan. Tiap review punya Boredom Meter.</p>
   </div>
+
+  <section class="culture-desk" data-desk aria-label="Meja culture: geser kartu, klik untuk membaca catatan" style={`--rows:${rows}`}>
+    {items.map((c, i) => {
+      const pos = place(i);
+      return (
+        <article class="cv-item cc" tabindex="0" role="button" aria-expanded="false"
+          aria-label={`${c.data.type}: ${c.data.title}. Tekan Enter untuk membuka catatan.`}
+          style={`--x:${pos.x}%;--y:${pos.y}%;--r:${pos.r}deg;--w:21%`}>
+          <img class="cc-ic" src={`/doodles/${ICON[c.data.type]}.svg`} alt="" draggable="false" />
+          <span class="type-tag">{c.data.type}</span>
+          <span class="cc-status">{c.data.status}</span>
+          <h3>{c.data.title}</h3>
+          {c.data.creator && <p class="cc-by">{c.data.creator}</p>}
+          {c.data.meter && <p class="cc-meter" aria-label={`Boredom Meter ${c.data.meter} dari 5`}>{[1, 2, 3, 4, 5].map((n) => <i class={n <= c.data.meter! ? 'on' : ''}></i>)}</p>}
+          <div class="cc-note">
+            <p>{c.data.note}</p>
+            {c.data.boredAtStart && <span class="stamp">bored at start: {c.data.boredAtStart}</span>}
+          </div>
+        </article>
+      );
+    })}
+    <p class="cv-hint" aria-hidden="true">↖ geser kartu · klik kartu = buka catatan</p>
+  </section>
 
   <h2>Currently into</h2>
   <div class="culture-grid">
@@ -44,3 +72,17 @@ const rated = items.filter((i) => i.data.meter);
     ))}
   </div>
 </Base>
+
+<script>
+  import { canDrag, makeDraggable } from '../scripts/canvas';
+  const desk = document.querySelector<HTMLElement>('[data-desk]');
+  if (desk && canDrag()) {
+    desk.classList.add('is-live');
+    desk.querySelectorAll<HTMLElement>('.cc').forEach((card) =>
+      makeDraggable(card, (el) => {
+        const open = el.classList.toggle('open');
+        el.setAttribute('aria-expanded', String(open));
+      }),
+    );
+  }
+</script>

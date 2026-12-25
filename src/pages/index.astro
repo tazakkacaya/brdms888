@@ -133,30 +133,10 @@ const newest = [
 </Base>
 
 <script>
-  // Drag the canvas items around. Mouse/pen only: on touch screens the canvas stays still so the page can scroll.
+  import { canDrag, makeDraggable } from '../scripts/canvas';
   const canvas = document.querySelector<HTMLElement>('[data-canvas]');
-  if (canvas && matchMedia('(pointer: fine)').matches) {
+  if (canvas && canDrag()) {
     canvas.classList.add('is-live');
-    let z = 10;
-    canvas.querySelectorAll<HTMLElement>('.cv-item').forEach((el) => {
-      let sx = 0, sy = 0, dx = 0, dy = 0;
-      el.addEventListener('pointerdown', (e) => {
-        if ((e.target as HTMLElement).closest('a')) return;
-        e.preventDefault();
-        el.setPointerCapture(e.pointerId);
-        el.style.zIndex = String(++z);
-        el.classList.add('is-drag');
-        sx = e.clientX - dx; sy = e.clientY - dy;
-      });
-      el.addEventListener('pointermove', (e) => {
-        if (!el.hasPointerCapture(e.pointerId)) return;
-        dx = e.clientX - sx; dy = e.clientY - sy;
-        el.style.setProperty('--dx', `${dx}px`);
-        el.style.setProperty('--dy', `${dy}px`);
-      });
-      const end = (e: PointerEvent) => { if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId); el.classList.remove('is-drag'); };
-      el.addEventListener('pointerup', end);
-      el.addEventListener('pointercancel', end);
-    });
+    canvas.querySelectorAll<HTMLElement>('.cv-item').forEach((el) => makeDraggable(el));
   }
 </script>

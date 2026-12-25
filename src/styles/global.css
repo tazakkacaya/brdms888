@@ -295,3 +295,62 @@ main a:not(.btn):hover { background: linear-gradient(transparent 55%, var(--acce
 
 .cv-title-tag { margin: 0; z-index: 3; line-height: 0; }
 .cv-title-tag img { display: block; width: 100%; pointer-events: none; }
+
+/* ---------- album canvas ---------- */
+.album-head { margin: 8px 0 6px; }
+.album-title { display: inline-block; background: var(--ink); color: var(--paper); padding: .04em .2em .1em; margin: 0; transform: rotate(-1.5deg); }
+.album-meta { font-family: var(--mono); font-size: .9rem; text-transform: lowercase; margin: 10px 0 0; }
+.album-intro { margin-bottom: 18px; }
+.album-canvas { display: none; position: relative; height: calc(var(--rows, 2) * 300px + 120px); border: 3px solid var(--ink); background: var(--paper);
+  background-image: radial-gradient(var(--tint-2) 1.4px, transparent 1.4px); background-size: 22px 22px; overflow: hidden; user-select: none; }
+.album.is-live .album-canvas { display: block; }
+.album.is-live .album-story { display: none; }
+.album.is-live.show-story .album-canvas { display: none; }
+.album.is-live.show-story .album-story { display: grid; }
+.album-canvas .cv-item { cursor: grab; touch-action: none; }
+.album-canvas .ap.is-hidden { display: none; }
+.album-canvas .ap:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.album-canvas .ap.is-active { box-shadow: 6px 6px 0 var(--ink); outline: 2px dashed var(--ink); outline-offset: 5px; }
+.album-canvas.animate .cv-item { transition: left .4s ease, top .4s ease, width .4s ease, transform .4s ease; }
+.ap.pop { animation: pop .28s ease-out; }
+@keyframes pop { from { opacity: 0; scale: .85; } to { opacity: 1; scale: 1; } }
+.ap-note { position: absolute; width: 300px; background: var(--accent); border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 14px 16px 12px; transform: rotate(-2deg); cursor: grab; }
+.ap-note::before { content: ''; position: absolute; top: -9px; left: 50%; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); }
+.ap-note-meta { display: block; font-family: var(--mono); font-size: .78rem; }
+.ap-note-cap { font-family: var(--display); font-size: 1.05rem; margin: 4px 0; }
+.ap-note-story { margin: 0; font-size: .95rem; }
+.ap-note-close { position: absolute; top: 4px; right: 6px; border: 0; background: none; font-size: 1.3rem; line-height: 1; color: var(--ink); cursor: pointer; min-width: 32px; min-height: 32px; }
+.album-canvas .cv-hint { left: 14px; right: auto; bottom: 64px; }
+.ap-bar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; border: 2px solid var(--ink); background: var(--paper); font-family: var(--mono); font-size: .85rem; z-index: 999; }
+.ap-bar > * { padding: 8px 14px; border: 0; border-right: 2px solid var(--ink); background: none; color: var(--ink); font: inherit; text-transform: lowercase; }
+.ap-bar button { cursor: pointer; } .ap-bar button:hover { background: var(--tint-2); }
+.ap-bar button:last-child { border-right: 0; background: var(--ink); color: var(--paper); }
+.album { scroll-margin-top: 90px; }
+.album-story { display: grid; gap: 28px 24px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: start; }
+.album-nav { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 28px; font-family: var(--mono); text-transform: lowercase; }
+.back-canvas { display: none; justify-self: start; grid-column: 1 / -1; }
+.album.is-live.show-story .back-canvas { display: inline-flex; }
+.story-item { margin: 0; display: grid; gap: 8px; }
+.story-item button { padding: 6px; background: var(--paper); border: 2px solid var(--ink); cursor: zoom-in; }
+.story-item img { display: block; width: 100%; filter: url(#riso-duotone); }
+.story-item figcaption strong { display: block; font-family: var(--display); font-weight: 400; font-size: 1.1rem; }
+.story-item figcaption p { margin: 4px 0 0; }
+
+/* ---------- culture desk ---------- */
+.culture-desk { display: none; position: relative; height: calc(var(--rows, 2) * 250px + 90px); margin-bottom: 36px; border: 3px solid var(--ink); background: var(--paper);
+  background-image: radial-gradient(var(--tint-2) 1.4px, transparent 1.4px); background-size: 22px 22px; overflow: hidden; user-select: none; }
+.culture-desk.is-live { display: block; }
+.cc { background: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 14px 14px 12px; cursor: grab; touch-action: none; }
+.cc:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.cc h3 { font-size: 1.05rem; margin: 8px 0 2px; padding-right: 40px; }
+.cc-ic { position: absolute; right: 10px; top: 10px; width: 38px; height: 38px; object-fit: contain; pointer-events: none; }
+.cc-status { font-family: var(--mono); font-size: .74rem; margin-left: 6px; text-transform: lowercase; }
+.cc-by { font-family: var(--mono); font-size: .8rem; margin: 0; }
+.cc-meter { display: flex; gap: 4px; margin: 8px 0 0; }
+.cc-meter i { width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: 50%; }
+.cc-meter i.on { background: var(--ink); }
+.cc-note { display: none; margin-top: 10px; padding-top: 8px; border-top: 2px dashed var(--ink); font-size: .9rem; }
+.cc-note p { margin: 0 0 8px; }
+.cc.open .cc-note { display: block; }
+.cc.open { box-shadow: 6px 6px 0 var(--ink); }
+.culture-desk .cv-hint { position: absolute; right: 12px; bottom: 8px; }

@@ -13,26 +13,164 @@ export async function getStaticPaths() {
 }
 const { album, newer, older } = Astro.props;
 const { Content } = await render(album);
+const photos = album.data.photos;
+const START = Math.min(photos.length, 4);
+// Starting layout: loose 3-column scatter. JS can re-shuffle or tidy it.
+const rows = Math.ceil(Math.min(photos.length, 9) / 3);
+const ROT = [-6, 4, -3, 6, -5, 3, -2, 5, -4];
+const place = (i: number) => {
+  const col = i % 3, row = Math.floor(i / 3) % 3;
+  return { x: 4 + col * 31 + ((i * 7) % 5), y: 6 + row * (88 / rows) + ((i * 11) % 6), r: ROT[i % ROT.length] };
+};
+const doodles = [
+  { src: '/doodles/star-filled.svg', x: 90, y: 6, w: 5, r: -12 },
+  { src: '/doodles/spiral-ring.svg', x: 2, y: 78, w: 9, r: 0 },
+  { src: '/doodles/arrow.svg', x: 66, y: 60, w: 3, r: 150 },
+];
 ---
 <Base title={album.data.title}>
   <p class="crumbs"><a href="/">Home</a> / <a href="/albums/">Albums</a> / {album.data.title}</p>
-  <div class="page-head">
-    <p class="meta">{fmtDate(album.data.date)}{album.data.location ? ` / ${album.data.location}` : ''}</p>
-    <h1>{album.data.title}</h1>
-    <div class="lead"><Content /></div>
+
+  <div class="album" data-album>
+    <header class="album-head">
+      <h1 class="album-title">{album.data.title}</h1>
+      <p class="album-meta">album · {album.data.category.toLowerCase()} · {fmtDate(album.data.date)}{album.data.location ? ` · ${album.data.location}` : ''} · {photos.length} foto</p>
+    </header>
+    <div class="lead album-intro"><Content /></div>
+
+    <section class="album-canvas" data-canvas aria-label="Kanvas foto. Geser foto, klik untuk membaca ceritanya." style={`--rows:${rows}`}>
+      {doodles.map((d) => (
+        <img class="cv-item cv-doodle" src={d.src} alt="" draggable="false" aria-hidden="true"
+          style={`--x:${d.x}%;--y:${d.y}%;--w:${d.w}%;--r:${d.r}deg`} />
+      ))}
+      {photos.map((p, i) => {
+        const pos = place(i);
+        return (
+          <figure class:list={['cv-item', 'cv-photo', 'ap', { 'is-hidden': i >= START }]} tabindex="0" role="button"
+            aria-label={`Foto ${i + 1}: ${p.alt}. Tekan Enter untuk membaca catatan.`}
+            data-i={i} data-caption={p.caption ?? ''} data-story={p.story ?? ''} data-time={p.time ?? ''}
+            style={`--x:${pos.x}%;--y:${pos.y}%;--r:${pos.r}deg;--w:24%`}>
+            <img src={p.src} alt={p.alt} draggable="false" loading="lazy" />
+            <figcaption>{String(i + 1).padStart(2, '0')} · {p.caption || p.alt}</figcaption>
+          </figure>
+        );
+      })}
+      <aside class="ap-note" hidden aria-live="polite">
+        <span class="ap-note-meta"></span>
+        <p class="ap-note-cap"></p>
+        <p class="ap-note-story"></p>
+        <button type="button" class="ap-note-close" aria-label="Tutup catatan">×</button>
+      </aside>
+      <p class="cv-hint" aria-hidden="true">↖ geser foto · klik foto = baca cerita · klik kanvas kosong = foto berikutnya</p>
+      <div class="ap-bar">
+        <span class="ap-count" aria-live="polite">{START} / {photos.length} foto</span>
+        <button type="button" data-act="tidy">rapikan</button>
+        <button type="button" data-act="shuffle">acak lagi</button>
+        <button type="button" data-act="story">baca sebagai cerita →</button>
+      </div>
+    </section>
+
+    <section class="album-story" aria-label="Cerita album">
+      <button type="button" class="btn ghost back-canvas" data-act="canvas">← kembali ke kanvas</button>
+      {photos.map((p, i) => (
+        <figure class="story-item">
+          <button type="button" data-photo data-src={p.src} data-alt={p.alt} data-caption={p.caption ?? ''} aria-label={`Perbesar foto: ${p.alt}`}>
+            <img src={p.src} alt={p.alt} loading="lazy" />
+          </button>
+          <figcaption>
+            <span class="meta">{String(i + 1).padStart(2, '0')}{p.time ? ` · ${p.time}` : ''}</span>
+            {p.caption && <strong>{p.caption}</strong>}
+            {p.story && <p>{p.story}</p>}
+          </figcaption>
+        </figure>
+      ))}
+    </section>
   </div>
-  <div class="gallery">
-    {album.data.photos.map((p) => (
-      <button type="button" data-photo data-src={p.src} data-alt={p.alt} data-caption={p.caption ?? ''}
-        aria-label={`Open photo: ${p.alt}`}>
-        <img src={p.src} alt={p.alt} loading="lazy" />
-      </button>
-    ))}
-  </div>
-  <div class="article end" style="max-width:none">
+
+  <nav class="album-nav" aria-label="Album lain">
     {older ? <a href={`/albums/${older.id}/`}>← {older.data.title}</a> : <span></span>}
     <a href="/albums/">Back to albums</a>
     {newer ? <a href={`/albums/${newer.id}/`}>{newer.data.title} →</a> : <span></span>}
-  </div>
+  </nav>
   <Lightbox />
 </Base>
+
+<script>
+  import { canDrag, makeDraggable, bringToFront, setOffset, scatter } from '../../scripts/canvas';
+  const root = document.querySelector<HTMLElement>('[data-album]');
+  const canvas = root?.querySelector<HTMLElement>('[data-canvas]');
+  if (root && canvas && canDrag()) {
+    root.classList.add('is-live');
+    const photos = Array.from(canvas.querySelectorAll<HTMLElement>('.ap'));
+    const note = canvas.querySelector<HTMLElement>('.ap-note')!;
+    const count = canvas.querySelector<HTMLElement>('.ap-count')!;
+    const hint = canvas.querySelector<HTMLElement>('.cv-hint')!;
+    const shown = () => photos.filter((p) => !p.classList.contains('is-hidden'));
+    const updateCount = () => {
+      count.textContent = `${shown().length} / ${photos.length} foto`;
+      if (shown().length === photos.length) hint.textContent = '↖ geser foto · klik foto = baca cerita';
+    };
+
+    const openNote = (el: HTMLElement) => {
+      photos.forEach((p) => p.classList.toggle('is-active', p === el));
+      const n = Number(el.dataset.i) + 1;
+      note.querySelector('.ap-note-meta')!.textContent = [String(n).padStart(2, '0'), el.dataset.time].filter(Boolean).join(' · ');
+      note.querySelector('.ap-note-cap')!.textContent = el.dataset.caption || '';
+      note.querySelector('.ap-note-story')!.textContent = el.dataset.story || 'Belum ada cerita untuk foto ini.';
+      note.hidden = false;
+      // place the note next to the photo, inside the canvas
+      const c = canvas.getBoundingClientRect(), r = el.getBoundingClientRect();
+      const w = note.offsetWidth, h = note.offsetHeight;
+      let left = r.right - c.left + 14, top = r.top - c.top + 20;
+      if (left + w > c.width - 10) left = r.left - c.left - w - 14;
+      if (left < 10) left = Math.min(c.width - w - 10, r.left - c.left + 20);
+      top = Math.max(10, Math.min(top, c.height - h - 60));
+      note.style.left = `${left}px`; note.style.top = `${top}px`;
+      bringToFront(note);
+    };
+    note.querySelector('.ap-note-close')!.addEventListener('click', () => { note.hidden = true; photos.forEach((p) => p.classList.remove('is-active')); });
+
+    photos.forEach((p) => makeDraggable(p, openNote));
+    canvas.querySelectorAll<HTMLElement>('.cv-doodle').forEach((d) => makeDraggable(d));
+    makeDraggable(note);
+
+    // click empty canvas: next photo appears where you clicked
+    canvas.addEventListener('click', (e) => {
+      if (e.target !== canvas) return;
+      const next = photos.find((p) => p.classList.contains('is-hidden'));
+      if (!next) return;
+      const c = canvas.getBoundingClientRect();
+      const x = ((e.clientX - c.left) / c.width) * 100 - 12, y = ((e.clientY - c.top) / c.height) * 100 - 15;
+      next.style.setProperty('--x', `${Math.max(1, Math.min(74, x))}%`);
+      next.style.setProperty('--y', `${Math.max(1, Math.min(70, y))}%`);
+      setOffset(next, 0, 0);
+      next.classList.remove('is-hidden');
+      next.classList.add('pop');
+      bringToFront(next);
+      updateCount();
+    });
+
+    const animate = () => { canvas.classList.add('animate'); setTimeout(() => canvas.classList.remove('animate'), 450); };
+    canvas.querySelector('[data-act="tidy"]')!.addEventListener('click', () => {
+      animate();
+      shown().forEach((p, i) => {
+        p.style.setProperty('--x', `${4 + (i % 4) * 24}%`);
+        p.style.setProperty('--y', `${5 + Math.floor(i / 4) * 44}%`);
+        p.style.setProperty('--r', '0deg');
+        p.style.setProperty('--w', '21%');
+        setOffset(p, 0, 0);
+      });
+    });
+    canvas.querySelector('[data-act="shuffle"]')!.addEventListener('click', () => {
+      animate();
+      shown().forEach((p) => {
+        const s = scatter(24, 42);
+        p.style.setProperty('--x', `${s.x}%`); p.style.setProperty('--y', `${s.y}%`);
+        p.style.setProperty('--r', `${s.r}deg`); p.style.setProperty('--w', '24%');
+        setOffset(p, 0, 0);
+      });
+    });
+    root.querySelectorAll('[data-act="story"]').forEach((b) => b.addEventListener('click', () => { root.classList.add('show-story'); root.scrollIntoView({ behavior: 'smooth' }); }));
+    root.querySelectorAll('[data-act="canvas"]').forEach((b) => b.addEventListener('click', () => root.classList.remove('show-story')));
+  }
+</script>

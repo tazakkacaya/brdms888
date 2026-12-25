@@ -29,6 +29,9 @@ const albums = defineCollection({
         src: z.string(),
         alt: z.string(),
         caption: z.string().optional(),
+        story: z.string().optional(), // shown on the sticky note when the photo is clicked
+        time: z.string().optional(),  // free text, e.g. "08.10" or "jam 6 pagi"
+
       }),
     ),
   }),
