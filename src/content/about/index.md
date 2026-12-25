@@ -1,16 +1,18 @@
 ---
 handle: boredoms888
-photo: ""
-bio: "Dummy bio. Ganti dengan bio aslimu, dua atau tiga kalimat."
-status: "gabut (dummy)"
+bio: Dummy bio. Ganti dengan bio aslimu, dua atau tiga kalimat.
+status: pusing garap tesis
 interests:
-  - puzzle
+  - puzzle/riddle
   - zine
-  - playlist
-  - jalan-jalan
+  - art
+  - traveling
+  - games
 favourites:
-  - "Isi dengan hal favoritmu (dummy)"
+  - ac milan
+  - pokemon
 links:
-  - { label: "The zine", url: "/zine/" }
+  - label: instagram
+    url: https://www.instagram.com/boredoms888/
 ---
-Dummy. Ganti dengan perkenalan singkat: siapa kamu, apa yang kamu kerjakan saat bosan, dan kenapa situs ini ada.
+Just a log drifting down the river of life, collecting experiences and doing things I enjoy.
