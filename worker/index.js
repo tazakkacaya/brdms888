@@ -6,11 +6,21 @@
 //   POST /api/admin/guestbook/:id/approve  approve one message
 //   DELETE /api/admin/guestbook/:id        delete one message
 
+const SECURITY_HEADERS = {
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'content-security-policy': "default-src 'none'; frame-ancestors 'none'",
+};
+const MAX_BODY = 8 * 1024; // bytes; a 500-char message is far below this
+
 const json = (data, status = 200, extra = {}) =>
   new Response(JSON.stringify(data), {
     status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra },
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...SECURITY_HEADERS, ...extra },
   });
+
+const ipHashOf = (request) => sha256(`brdms888:${request.headers.get('cf-connecting-ip') ?? 'unknown'}`);
 
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max);
 
@@ -35,9 +45,18 @@ async function listApproved(env) {
 }
 
 async function create(request, env) {
+  // Only JSON from this site. A cross-site page cannot send a JSON POST without a CORS preflight,
+  // which this API never approves, so other sites cannot post into the guestbook.
+  if (!(request.headers.get('content-type') ?? '').includes('application/json')) return json({ error: 'Format tidak didukung.' }, 415);
+  const origin = request.headers.get('origin');
+  if (origin && origin !== new URL(request.url).origin) return json({ error: 'Asal permintaan tidak diizinkan.' }, 403);
+  if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY) return json({ error: 'Pesan terlalu panjang.' }, 413);
   let body;
   try {
-    body = request.headers.get('content-type')?.includes('application/json') ? await request.json() : Object.fromEntries(await request.formData());
+    const text = await request.text();
+    if (text.length > MAX_BODY) return json({ error: 'Pesan terlalu panjang.' }, 413);
+    body = JSON.parse(text);
+    if (!body || typeof body !== 'object') throw new Error('not an object');
   } catch {
     return json({ error: 'Format pesan tidak terbaca.' }, 400);
   }
@@ -57,8 +76,7 @@ async function create(request, env) {
     }
   }
 
-  const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
-  const ipHash = await sha256(`brdms888:${ip}`);
+  const ipHash = await ipHashOf(request);
   const recent = await env.DB.prepare(
     "SELECT COUNT(*) AS n FROM messages WHERE ip_hash = ? AND created_at > strftime('%Y-%m-%dT%H:%M:%fZ','now','-10 minutes')",
   ).bind(ipHash).first();
@@ -72,8 +90,17 @@ async function create(request, env) {
 
 async function admin(request, env, path) {
   if (!env.ADMIN_TOKEN) return json({ error: 'ADMIN_TOKEN belum diset di Cloudflare.' }, 503);
-  const token = (request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
-  if (!sameToken(token, env.ADMIN_TOKEN)) return json({ error: 'Token salah.' }, 401);
+  const ipHash = await ipHashOf(request);
+  const fails = await env.DB.prepare(
+    "SELECT COUNT(*) AS n FROM auth_failures WHERE ip_hash = ? AND created_at > strftime('%Y-%m-%dT%H:%M:%fZ','now','-15 minutes')",
+  ).bind(ipHash).first();
+  if ((fails?.n ?? 0) >= 10) return json({ error: 'Terlalu banyak percobaan. Coba lagi 15 menit lagi.' }, 429);
+  const auth = request.headers.get('authorization') ?? '';
+  const token = /^Bearer\s+/i.test(auth) ? auth.replace(/^Bearer\s+/i, '') : '';
+  if (!sameToken(token, env.ADMIN_TOKEN)) {
+    await env.DB.prepare('INSERT INTO auth_failures (ip_hash) VALUES (?)').bind(ipHash).run();
+    return json({ error: 'Token salah.' }, 401);
+  }
 
   if (path === '/api/admin/guestbook' && request.method === 'GET') {
     const { results } = await env.DB.prepare(

@@ -3,15 +3,18 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 const diary = (await getCollection('diary')).filter((e) => !e.data.draft).map((e) => `/diary/${e.id}/`);
 const albums = (await getCollection('albums')).map((e) => `/albums/${e.id}/`);
-const targets = JSON.stringify([...diary, ...albums]);
+const reviews = (await getCollection('interests')).map((e) => `/review/${e.id}/`);
+const targets = JSON.stringify([...diary, ...albums, ...reviews]);
 ---
 <Base title="Random entry">
-  <div class="page-head">
+  <div class="page-head" data-targets={targets}>
     <h1>Random entry</h1>
     <p class="lead">Memilih satu entri secara acak. Kalau tidak pindah otomatis, <a href="/archive/">buka arsip</a>.</p>
   </div>
-  <script is:inline define:vars={{ targets }}>
-    const list = JSON.parse(targets);
-    if (list.length) location.replace(list[Math.floor(Math.random() * list.length)]);
-  </script>
 </Base>
+<script>
+  // bundled (not inline) so the Content-Security-Policy can stay script-src 'self'
+  const el = document.querySelector<HTMLElement>('[data-targets]');
+  const list: string[] = JSON.parse(el?.dataset.targets ?? '[]');
+  if (list.length) location.replace(list[Math.floor(Math.random() * list.length)]);
+</script>
