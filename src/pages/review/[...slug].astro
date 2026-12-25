@@ -16,7 +16,7 @@ const hasReview = !!item.body && item.body.trim().length > 0;
   <article class="article">
     <p class="crumbs"><a href="/">Home</a> / <a href="/review/">Review</a> / {TYPE_LABEL[item.data.type]}</p>
     <p class="meta"><span class="type-tag">{TYPE_LABEL[item.data.type]}</span> {item.data.status} · {fmtDate(item.data.date)}</p>
-    <h1>{item.data.title}</h1>
+    <h1 class:list={{ long: item.data.title.length > 18 }}>{item.data.title}</h1>
     {item.data.creator && <p class="dek">{item.data.creator}</p>}
     {item.data.cover && <img class="hero" src={item.data.cover} alt={`Cover: ${item.data.title}`} width="800" height="600" fetchpriority="high" />}
     <p class="lead">{item.data.note}</p>

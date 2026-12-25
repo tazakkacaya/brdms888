@@ -1,33 +1,73 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import Lightbox from '../components/Lightbox.astro';
 import { fmtDate } from '../lib/format';
 const issues = (await getCollection('zine')).sort((a, b) => b.data.issue - a.data.issue);
 const issue = issues[0];
-const { Content } = await render(issue);
+const others = issues.slice(1);
+const { Content } = issue ? await render(issue) : { Content: null };
+const hasNote = !!issue?.body?.trim();
+const num = (n: number) => String(n).padStart(2, '0');
+const ROT = [-4, 3, -2, 5, -3];
 ---
 <Base title="Zine">
   <div class="page-head">
-    <h1>BOREDOMS Zine</h1>
+    <h1>Zine</h1>
+    <p class="lead">Zine buatan sendiri. Di sini kamu bisa intip isinya dan cara mendapatkannya.</p>
   </div>
-  <div class="zine-hero">
-    <img src={issue.data.cover} alt={`Cover of issue ${issue.data.issue} (dummy)`} width="600" height="800" fetchpriority="high" />
-    <div>
-      <p class="meta">BOREDOMS / Issue #{String(issue.data.issue).padStart(2, '0')} / {issue.data.year}</p>
-      <h2>{issue.data.title}</h2>
-      <p><span class="sticker">{issue.data.status}</span> {issue.data.pages && <span class="meta">{issue.data.pages} pages</span>}</p>
-      <p class="lead">{issue.data.description}</p>
-      <div class="panel"><div class="panel-title">Editorial note</div><div class="panel-body"><Content /></div></div>
-      <div class="panel"><div class="panel-title">Contents</div><div class="panel-body">
-        <ul class="plain">{issue.data.contents.map((c) => <li>{c}</li>)}</ul>
-      </div></div>
-      <div class="panel"><div class="panel-title">Availability</div><div class="panel-body">
-        <p>{issue.data.availability}</p>
-        <p class="meta">Updated {fmtDate(issue.data.updated)}</p>
-        <a class="btn" href="/guestbook/">Ask in the guestbook</a>
-      </div></div>
-    </div>
-  </div>
-  <h2 style="margin-top:36px">Related</h2>
-  <p><a href="/diary/">Diary entries about the zine</a></p>
+
+  {!issue && <p class="empty">Zine pertama sedang dibuat.</p>}
+  {issue && (
+    <>
+      <div class="zine-hero">
+        <img src={issue.data.cover} alt={`Cover zine ${issue.data.title} issue ${num(issue.data.issue)}`} width="600" height="800" fetchpriority="high" />
+        <div class="zine-info">
+          <p class="meta">issue #{num(issue.data.issue)} · {issue.data.year}{issue.data.pages ? ` · ${issue.data.pages} halaman` : ''}</p>
+          <h2>{issue.data.title}</h2>
+          <p><span class="sticker">{issue.data.status}</span></p>
+          <p class="zine-desc">{issue.data.description}</p>
+          <div class="zine-actions">
+            {issue.data.pdf && <a class="btn" href={issue.data.pdf} target="_blank" rel="noopener">Baca PDF</a>}
+            {issue.data.orderUrl && <a class="btn" href={issue.data.orderUrl} target="_blank" rel="noopener">{issue.data.orderLabel || 'Dapatkan zine'}</a>}
+            <a class="btn ghost" href="/guestbook/">Tanya di guestbook</a>
+          </div>
+          <p class="zine-avail">{issue.data.availability}</p>
+          <p class="meta">diupdate {fmtDate(issue.data.updated)}</p>
+        </div>
+      </div>
+
+      <section class="zine-section">
+        <h2>Intip isinya</h2>
+        {issue.data.preview.length === 0 && <p class="empty">Preview halaman menyusul.</p>}
+        <div class="zine-preview">
+          {issue.data.preview.map((pg, i) => (
+            <button type="button" class="zine-page" data-photo data-src={pg.src} data-alt={pg.alt} data-caption={pg.alt}
+              style={`--r:${ROT[i % ROT.length]}deg`} aria-label={`Perbesar: ${pg.alt}`}>
+              <img src={pg.src} alt={pg.alt} loading="lazy" width="600" height="450" />
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section class="zine-section zine-cols">
+        <div class="panel"><h2 class="panel-title">daftar isi</h2><div class="panel-body">
+          <ul class="plain">{issue.data.contents.map((c) => <li>{c}</li>)}</ul>
+        </div></div>
+        {hasNote && Content && <div class="panel"><h2 class="panel-title">catatan editor</h2><div class="panel-body"><Content /></div></div>}
+      </section>
+
+      {others.length > 0 && (
+        <section class="zine-section">
+          <h2>Issue lain</h2>
+          <ul class="review-list">
+            {others.map((z) => (
+              <li><span class="type-tag">#{num(z.data.issue)}</span><span>{z.data.title}</span><span class="meta">{z.data.status} · {z.data.year}</span></li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  )}
+  <Lightbox />
 </Base>

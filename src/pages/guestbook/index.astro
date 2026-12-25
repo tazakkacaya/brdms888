@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Guestbook">
+  <div class="page-head">
+    <h1>Guestbook</h1>
+    <p class="lead">Tinggalkan nama dan pesan. Pesan tampil setelah saya baca dan setujui.</p>
+  </div>
+  <form class="guest" id="gb" novalidate>
+    <label>Nickname (required)<input name="name" required maxlength="40" autocomplete="nickname" /></label>
+    <label>Message (required)<textarea name="message" required rows="4" maxlength="500"></textarea></label>
+    <label>Website (optional)<input name="website" type="url" inputmode="url" maxlength="200" placeholder="https://" /></label>
+    <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px" />
+    <button class="btn" type="submit">Send</button>
+    <p class="notice" id="gb-error" role="alert" hidden></p>
+    <p class="notice" id="gb-ok" role="status" hidden>Terkirim. Pesanmu tampil setelah disetujui.</p>
+  </form>
+
+  <h2 style="margin-top:36px">Messages</h2>
+  <div id="gb-list" aria-live="polite">
+    <p class="empty" id="gb-state">Memuat pesan…</p>
+  </div>
+</Base>
+
+<script>
+  const form = document.getElementById('gb') as HTMLFormElement;
+  const ok = document.getElementById('gb-ok')!;
+  const err = document.getElementById('gb-error')!;
+  const list = document.getElementById('gb-list')!;
+  const btn = form.querySelector('button')!;
+
+  const fmt = (iso: string) => iso.slice(0, 10).replace(/-/g, '.');
+  const show = (state: string) => { list.innerHTML = ''; const p = document.createElement('p'); p.className = 'empty'; p.textContent = state; list.append(p); };
+
+  async function load() {
+    try {
+      const r = await fetch('/api/guestbook', { headers: { accept: 'application/json' } });
+      if (!r.ok) throw new Error(String(r.status));
+      const { messages } = await r.json();
+      if (!messages.length) return show('Belum ada pesan. Jadi yang pertama?');
+      list.innerHTML = '';
+      for (const m of messages) {
+        const div = document.createElement('div'); div.className = 'msg';
+        const meta = document.createElement('span'); meta.className = 'meta';
+        if (m.website) { const a = document.createElement('a'); a.href = m.website; a.rel = 'nofollow ugc noopener'; a.target = '_blank'; a.textContent = m.name; meta.append(a); }
+        else meta.append(m.name);
+        meta.append(` / ${fmt(m.created_at)}`);
+        const p = document.createElement('p'); p.textContent = m.message;
+        div.append(meta, p); list.append(div);
+      }
+    } catch {
+      show('Pesan belum bisa dimuat. Coba refresh sebentar lagi.');
+    }
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    ok.hidden = true; err.hidden = true;
+    const d = Object.fromEntries(new FormData(form));
+    if (!String(d.name ?? '').trim() || !String(d.message ?? '').trim()) {
+      err.textContent = 'Nickname dan message wajib diisi.'; err.hidden = false; return;
+    }
+    btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      const r = await fetch('/api/guestbook', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) });
+      const res = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(res.error || 'Pesan gagal terkirim. Coba lagi.');
+      form.reset(); ok.hidden = false;
+    } catch (x) {
+      err.textContent = (x as Error).message || 'Pesan gagal terkirim. Coba lagi.'; err.hidden = false;
+    } finally {
+      btn.disabled = false; btn.textContent = 'Send';
+    }
+  });
+
+  load();
+</script>

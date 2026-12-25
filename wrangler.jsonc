@@ -3,5 +3,20 @@
   "compatibility_date": "2026-12-16",
   "workers_dev": true,
   "preview_urls": true,
-  "assets": { "directory": "./dist" }
+  // The Worker only handles /api/*; every other path is a static file from the Astro build.
+  "main": "./worker/index.js",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "brdms888-guestbook",
+      "database_id": "17709c4f-6175-4595-b13d-831a8f2285fd",
+      "migrations_dir": "migrations"
+    }
+  ]
+  // ADMIN_TOKEN is a secret set in the Cloudflare dashboard (Workers > brdms888 > Settings > Variables and Secrets).
 }

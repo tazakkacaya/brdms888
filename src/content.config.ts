@@ -64,6 +64,10 @@ const zine = defineCollection({
     contents: z.array(z.string()),
     availability: z.string(),
     updated: z.coerce.date(),
+    preview: z.array(z.object({ src: z.string(), alt: z.string() })).default([]), // a few inside pages
+    pdf: z.string().optional(),         // full zine as a PDF, if shared that way
+    orderUrl: z.string().optional(),    // where to get a printed copy (DM, shop, form)
+    orderLabel: z.string().optional(),
   }),
 });
 

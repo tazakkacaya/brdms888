@@ -1,0 +1,88 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Guestbook admin" noindex>
+  <div class="page-head">
+    <h1>Moderasi</h1>
+    <p class="lead">Halaman ini tidak ada di menu. Masukkan admin token untuk menyetujui atau menghapus pesan.</p>
+  </div>
+
+  <form class="guest" id="login">
+    <label>Admin token<input name="token" type="password" autocomplete="current-password" required /></label>
+    <button class="btn" type="submit">Masuk</button>
+    <p class="notice" id="login-err" role="alert" hidden></p>
+  </form>
+
+  <section id="panel" hidden>
+    <p><button class="btn ghost" type="button" id="refresh">Muat ulang</button> <button class="btn ghost" type="button" id="logout">Keluar</button></p>
+    <h2>Menunggu persetujuan</h2>
+    <div id="pending" aria-live="polite"></div>
+    <h2 style="margin-top:32px">Sudah tampil</h2>
+    <div id="approved"></div>
+  </section>
+</Base>
+
+<script>
+  const KEY = 'brdms-admin-token';
+  const loginForm = document.getElementById('login') as HTMLFormElement;
+  const loginErr = document.getElementById('login-err')!;
+  const panel = document.getElementById('panel')!;
+  const pending = document.getElementById('pending')!;
+  const approved = document.getElementById('approved')!;
+  // the token stays in this tab only (sessionStorage), never in the URL
+  let token = (() => { try { return sessionStorage.getItem(KEY) ?? ''; } catch { return ''; } })();
+
+  const api = (path: string, init: RequestInit = {}) =>
+    fetch(path, { ...init, headers: { ...(init.headers ?? {}), authorization: `Bearer ${token}` } });
+
+  function row(m: any) {
+    const div = document.createElement('div'); div.className = 'msg';
+    const meta = document.createElement('span'); meta.className = 'meta';
+    meta.textContent = `${m.name} / ${m.created_at.slice(0, 16).replace('T', ' ')}${m.website ? ` / ${m.website}` : ''}`;
+    const p = document.createElement('p'); p.textContent = m.message;
+    const actions = document.createElement('p');
+    if (m.status === 'pending') {
+      const a = document.createElement('button'); a.className = 'btn'; a.type = 'button'; a.textContent = 'Setujui';
+      a.addEventListener('click', async () => { a.disabled = true; await api(`/api/admin/guestbook/${m.id}/approve`, { method: 'POST' }); load(); });
+      actions.append(a, ' ');
+    }
+    const del = document.createElement('button'); del.className = 'btn ghost'; del.type = 'button'; del.textContent = 'Hapus';
+    del.addEventListener('click', async () => {
+      if (del.dataset.confirm !== '1') { del.dataset.confirm = '1'; del.textContent = 'Yakin hapus? Klik lagi'; return; }
+      del.disabled = true; await api(`/api/admin/guestbook/${m.id}`, { method: 'DELETE' }); load();
+    });
+    actions.append(del);
+    div.append(meta, p, actions);
+    return div;
+  }
+
+  async function load() {
+    const r = await api('/api/admin/guestbook');
+    const res = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      panel.hidden = true; loginForm.hidden = false;
+      loginErr.textContent = res.error || 'Gagal masuk.'; loginErr.hidden = false;
+      try { sessionStorage.removeItem(KEY); } catch {}
+      return;
+    }
+    loginForm.hidden = true; panel.hidden = false; loginErr.hidden = true;
+    const msgs = res.messages as any[];
+    const fill = (el: HTMLElement, items: any[], empty: string) => {
+      el.innerHTML = '';
+      if (!items.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = empty; el.append(p); }
+      items.forEach((m) => el.append(row(m)));
+    };
+    fill(pending, msgs.filter((m) => m.status === 'pending'), 'Tidak ada pesan baru.');
+    fill(approved, msgs.filter((m) => m.status === 'approved'), 'Belum ada pesan yang tampil.');
+  }
+
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    token = String(new FormData(loginForm).get('token') ?? '');
+    try { sessionStorage.setItem(KEY, token); } catch {}
+    load();
+  });
+  document.getElementById('refresh')!.addEventListener('click', load);
+  document.getElementById('logout')!.addEventListener('click', () => { token = ''; try { sessionStorage.removeItem(KEY); } catch {} panel.hidden = true; loginForm.hidden = false; });
+  if (token) load();
+</script>

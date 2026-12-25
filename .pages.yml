@@ -119,6 +119,17 @@ content:
       - { name: contents, label: Isi zine, type: string, list: true, required: true }
       - { name: availability, label: Cara mendapatkan, type: text, required: true }
       - { name: updated, label: Terakhir diupdate, type: date, required: true }
+      - name: preview
+        label: Preview halaman
+        type: object
+        list: true
+        description: "Beberapa halaman dalam, tampil di halaman Zine"
+        fields:
+          - { name: src, label: Gambar halaman, type: image, required: true, options: { path: public/img/zine } }
+          - { name: alt, label: Deskripsi, type: string, required: true }
+      - { name: pdf, label: PDF zine, type: file, description: "Opsional, kalau zine dibagikan sebagai PDF", options: { path: public/img/zine } }
+      - { name: orderUrl, label: Link pesan / dapatkan, type: string, description: "Contoh: link DM Instagram, toko, atau form" }
+      - { name: orderLabel, label: Teks tombol pesan, type: string, description: "Contoh: DM di Instagram" }
       - { name: body, label: Catatan editor, type: rich-text }
 
   - name: about

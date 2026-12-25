@@ -22,7 +22,6 @@ const cats = [...new Set(posts.map((p) => p.data.category))];
           <h2><a href={`/diary/${p.id}/`}>{p.data.title}</a></h2>
           <p>{p.data.excerpt}</p>
         </div>
-        <a class="go" href={`/diary/${p.id}/`} aria-label={`Read ${p.data.title}`}>→</a>
       </article>
     ))}
   </div>

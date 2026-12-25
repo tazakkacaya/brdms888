@@ -5,6 +5,9 @@ import Base from '../layouts/Base.astro';
 const entry = (await getEntry('about', 'index'))!;
 const me = entry.data;
 const { Content } = await render(entry);
+// The long intro is optional; skip it when it only repeats the short bio.
+const body = entry.body?.trim() ?? '';
+const showBody = body.length > 0 && body !== me.bio.trim();
 ---
 <Base title="About">
   <div class="page-head">
@@ -17,7 +20,7 @@ const { Content } = await render(entry);
     <div>
       <h2>{me.handle}</h2>
       <p class="lead">{me.bio}</p>
-      <div class="body"><Content /></div>
+      {showBody && <div class="body"><Content /></div>}
       {me.interests.length > 0 && <div class="panel"><div class="panel-title">Interests</div><div class="panel-body"><p>{me.interests.join(', ')}</p></div></div>}
       {me.favourites.length > 0 && <div class="panel"><div class="panel-title">Favourites</div><div class="panel-body"><ul class="plain">{me.favourites.map((f) => <li>{f}</li>)}</ul></div></div>}
       {me.links.length > 0 && <div class="panel"><div class="panel-title">Elsewhere</div><div class="panel-body"><ul class="plain">{me.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}</ul></div></div>}

@@ -18,7 +18,7 @@ const album = post.data.relatedAlbum;
   <article class="article">
     <p class="crumbs"><a href="/">Home</a> / <a href="/diary/">Diary</a> / {post.data.category}</p>
     <p class="meta">{fmtDate(post.data.date)}</p>
-    <h1>{post.data.title}</h1>
+    <h1 class:list={{ long: post.data.title.length > 18 }}>{post.data.title}</h1>
     <p class="dek">{post.data.excerpt}</p>
     {post.data.cover && <img class="hero" src={post.data.cover} alt="Dummy cover image" width="800" height="600" fetchpriority="high" />}
     <div class="body"><Content /></div>
