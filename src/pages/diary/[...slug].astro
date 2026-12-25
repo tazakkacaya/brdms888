@@ -20,7 +20,7 @@ const album = post.data.relatedAlbum;
     <p class="meta">{fmtDate(post.data.date)}</p>
     <h1>{post.data.title}</h1>
     <p class="dek">{post.data.excerpt}</p>
-    {post.data.cover && <img class="hero" src={post.data.cover} alt="Dummy cover image" />}
+    {post.data.cover && <img class="hero" src={post.data.cover} alt="Dummy cover image" width="800" height="600" fetchpriority="high" />}
     <div class="body"><Content /></div>
     <div class="end">
       <span class="meta">Tags: {post.data.tags.join(', ') || 'none'}</span>

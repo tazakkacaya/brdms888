@@ -12,7 +12,7 @@ const { Content } = await render(issue);
     <h1>BOREDOMS Zine</h1>
   </div>
   <div class="zine-hero">
-    <img src={issue.data.cover} alt={`Cover of issue ${issue.data.issue} (dummy)`} />
+    <img src={issue.data.cover} alt={`Cover of issue ${issue.data.issue} (dummy)`} width="600" height="800" fetchpriority="high" />
     <div>
       <p class="meta">BOREDOMS / Issue #{String(issue.data.issue).padStart(2, '0')} / {issue.data.year}</p>
       <h2>{issue.data.title}</h2>

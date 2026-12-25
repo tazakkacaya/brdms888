@@ -19,7 +19,7 @@ const messages = [
     <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px" />
     <button class="btn" type="submit">Send</button>
     <p class="notice" id="gb-error" role="alert" hidden>Nickname dan message wajib diisi.</p>
-    <p class="notice" id="gb-ok" role="status" hidden>Message received. Pesanmu menunggu persetujuan sebelum tampil.</p>
+    <p class="notice" id="gb-ok" role="status" hidden>Demo: pesanmu belum tersimpan. Guestbook aktif segera, sampai saat itu sapa lewat @boredoms888.</p>
   </form>
   <h2 style="margin-top:36px">Messages</h2>
   {messages.map((m) => (
@@ -30,6 +30,7 @@ const messages = [
   const form = document.getElementById('gb') as HTMLFormElement;
   const ok = document.getElementById('gb-ok')!;
   const err = document.getElementById('gb-error')!;
+  // TODO: connect to a real store with moderation (see timeline). Until then the success text says it is a demo.
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const d = new FormData(form);

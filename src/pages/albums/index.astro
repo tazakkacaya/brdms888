@@ -18,7 +18,7 @@ const cats = [...new Set(albums.map((a) => a.data.category))];
   <div class="cards">
     {albums.map((a) => (
       <article class="card" data-category={a.data.category}>
-        <a href={`/albums/${a.id}/`}><img src={a.data.cover} alt={`Cover of ${a.data.title}`} loading="lazy" /></a>
+        <a href={`/albums/${a.id}/`}><img src={a.data.cover} alt={`Cover of ${a.data.title}`} loading="lazy" width="800" height="600" /></a>
         <span class="meta">{fmtDate(a.data.date)} / {a.data.photos.length} photos</span>
         <h2><a href={`/albums/${a.id}/`}>{a.data.title}</a></h2>
         <span class="sticker">{a.data.category}</span>

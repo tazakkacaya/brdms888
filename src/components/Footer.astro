@@ -1,5 +1,7 @@
 ---
-const { updated } = Astro.props;
+import { lastUpdated } from '../lib/updated';
+import { fmtDate } from '../lib/format';
+const last = await lastUpdated();
 ---
 <footer class="site-footer">
   <div class="container">
@@ -13,6 +15,6 @@ const { updated } = Astro.props;
       <li><a href="/random/">Random entry</a></li>
       <li><span class="meta">@boredoms888</span></li>
     </ul>
-    <div class="meta">Last updated {updated ?? '2026.12.16'}<br />Made by hand, no AI.</div>
+    <div class="meta">{last && <>Last updated {fmtDate(last)}<br /></>}Made by hand, no AI.</div>
   </div>
 </footer>

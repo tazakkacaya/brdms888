@@ -23,13 +23,12 @@ const place = (i: number) => ({ x: 3 + (i % cols) * 24 + ((i * 5) % 4), y: 5 + M
     {items.map((c, i) => {
       const pos = place(i);
       return (
-        <article class="cv-item cc" tabindex="0" role="button" aria-expanded="false"
-          aria-label={`${c.data.type}: ${c.data.title}. Tekan Enter untuk membuka catatan.`}
+        <article class="cv-item cc"
           style={`--x:${pos.x}%;--y:${pos.y}%;--r:${pos.r}deg;--w:21%`}>
-          <img class="cc-ic" src={`/doodles/${ICON[c.data.type]}.svg`} alt="" draggable="false" />
+          <img class="cc-ic" src={`/doodles/${ICON[c.data.type]}.svg`} alt="" draggable="false" width="38" height="38" />
           <span class="type-tag">{c.data.type}</span>
           <span class="cc-status">{c.data.status}</span>
-          <h3>{c.data.title}</h3>
+          <h3><button type="button" class="cc-hit" aria-expanded="false">{c.data.title}</button></h3>
           {c.data.creator && <p class="cc-by">{c.data.creator}</p>}
           {c.data.meter && <p class="cc-meter" aria-label={`Boredom Meter ${c.data.meter} dari 5`}>{[1, 2, 3, 4, 5].map((n) => <i class={n <= c.data.meter! ? 'on' : ''}></i>)}</p>}
           <div class="cc-note">
@@ -39,10 +38,12 @@ const place = (i: number) => ({ x: 3 + (i % cols) * 24 + ((i * 5) % 4), y: 5 + M
         </article>
       );
     })}
+    {items.length === 0 && <p class="empty cv-empty">Belum ada catatan culture.</p>}
     <p class="cv-hint" aria-hidden="true">↖ geser kartu · klik kartu = buka catatan</p>
   </section>
 
   <h2>Currently into</h2>
+  {now.length === 0 && <p class="empty">Lagi nggak ngikutin apa-apa.</p>}
   <div class="culture-grid">
     {now.map((c) => (
       <article class="panel"><div class="panel-title"><span>{c.data.type}</span><span>now</span></div>
@@ -78,11 +79,14 @@ const place = (i: number) => ({ x: 3 + (i % cols) * 24 + ((i * 5) % 4), y: 5 + M
   const desk = document.querySelector<HTMLElement>('[data-desk]');
   if (desk && canDrag()) {
     desk.classList.add('is-live');
-    desk.querySelectorAll<HTMLElement>('.cc').forEach((card) =>
-      makeDraggable(card, (el) => {
-        const open = el.classList.toggle('open');
-        el.setAttribute('aria-expanded', String(open));
-      }),
-    );
+    const toggle = (el: HTMLElement) => {
+      const open = el.classList.toggle('open');
+      el.querySelector('.cc-hit')!.setAttribute('aria-expanded', String(open));
+    };
+    desk.querySelectorAll<HTMLElement>('.cc').forEach((card) => {
+      makeDraggable(card, toggle);
+      // keyboard (Enter/Space on the title button); mouse taps arrive through makeDraggable
+      card.querySelector('.cc-hit')!.addEventListener('click', (e) => { if ((e as MouseEvent).detail === 0) toggle(card); });
+    });
   }
 </script>

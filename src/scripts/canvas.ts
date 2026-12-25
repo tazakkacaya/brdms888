@@ -41,10 +41,6 @@ export function makeDraggable(el: HTMLElement, onTap?: (el: HTMLElement) => void
   };
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', (e) => { if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId); el.classList.remove('is-drag'); });
-  // keyboard: Enter/Space acts as a tap
-  el.addEventListener('keydown', (e) => {
-    if ((e.key === 'Enter' || e.key === ' ') && onTap) { e.preventDefault(); onTap(el); }
-  });
 }
 
 /** Random scatter position (in %) that keeps an item of width w% inside the canvas. */

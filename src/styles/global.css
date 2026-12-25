@@ -4,9 +4,10 @@
   --paper: #F8F9FA;
   --tint: #A8BCE6;        /* ink ~40% */
   --tint-2: #D9E0EE;      /* ink ~12% */
+  --track: #6688D4;       /* gauge track, 3.3:1 on paper */
   --accent: #FFE45C;     /* riso yellow, stickers only */
   --sky-top: #5C86D6;     /* top of the page gradient, ink lifted */
-  --page-bg: linear-gradient(180deg, var(--sky-top) 0, color-mix(in srgb, var(--sky-top) 45%, var(--paper)) 22vh, var(--paper) 62vh);
+  --page-bg: linear-gradient(180deg, var(--sky-top) 0, color-mix(in srgb, var(--sky-top) 45%, var(--paper)) 16vh, var(--paper) 46vh);
   /* old names kept as aliases so every rule follows the ink */
   --navy: var(--ink); --cobalt: var(--ink); --sky: var(--tint); --baby: var(--tint);
   --ice: var(--tint-2); --line: var(--ink);
@@ -23,7 +24,8 @@ body {
   margin: 0;
   background-color: var(--paper);
   background-image: var(--page-bg);
-  background-attachment: fixed;
+  background-attachment: scroll; /* gradient belongs to the top of the page only, so text further down always sits on paper */
+  background-size: 100% 100vh;
   background-repeat: no-repeat;
   color: var(--navy);
   font-family: var(--body);
@@ -204,14 +206,14 @@ body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-in
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .37 0 0 0 0 .77 6 0 0 0 -4.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .site-header { background: var(--paper); border-bottom: 3px solid var(--ink); }
 .panel { background: var(--paper); border: 2px solid var(--ink); border-radius: 0; box-shadow: none; }
-.panel > .panel-title { border-radius: 0; text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; }
+.panel > .panel-title { border-radius: 0; }
 .panel-body, .card, .entry-row, .msg { background: transparent; }
 .masthead { background: var(--paper); border: 3px solid var(--ink); }
 .masthead h1 { display: inline-block; background: var(--ink); color: var(--paper); padding: 0 .18em .06em; line-height: 1.05; text-transform: uppercase; }
 .masthead p { font-family: var(--mono); text-transform: lowercase; }
 .collage img, .zine-hero img { border: 2px solid var(--ink); box-shadow: none; background: var(--paper); padding: 6px; }
 .thumbs img, .card img { border: 2px solid var(--ink); }
-img.riso, .collage img, .thumbs img, .card img, .gallery img, .lb-inner img, .zine-hero img { filter: url(#riso-duotone); }
+img.riso, .collage img, .thumbs img, .card img, .gallery img, .lb-inner img, .zine-hero img, .article .hero { filter: url(#riso-duotone); }
 .btn { background: var(--ink); color: var(--paper); box-shadow: none; border-radius: 0; text-transform: uppercase; letter-spacing: .06em; }
 .btn:hover { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
 .btn.ghost, .chip { background: var(--paper); border-radius: 0; }
@@ -302,7 +304,7 @@ main a:not(.btn):hover { background: linear-gradient(transparent 55%, var(--acce
 .album-meta { font-family: var(--mono); font-size: .9rem; text-transform: lowercase; margin: 10px 0 0; }
 .album-intro { margin-bottom: 18px; }
 .album-canvas { display: none; position: relative; height: calc(var(--rows, 2) * 300px + 120px); border: 3px solid var(--ink); background: var(--paper);
-  background-image: radial-gradient(var(--tint-2) 1.4px, transparent 1.4px); background-size: 22px 22px; overflow: hidden; user-select: none; }
+  overflow: hidden; user-select: none; }
 .album.is-live .album-canvas { display: block; }
 .album.is-live .album-story { display: none; }
 .album.is-live.show-story .album-canvas { display: none; }
@@ -319,7 +321,7 @@ main a:not(.btn):hover { background: linear-gradient(transparent 55%, var(--acce
 .ap-note-meta { display: block; font-family: var(--mono); font-size: .78rem; }
 .ap-note-cap { font-family: var(--display); font-size: 1.05rem; margin: 4px 0; }
 .ap-note-story { margin: 0; font-size: .95rem; }
-.ap-note-close { position: absolute; top: 4px; right: 6px; border: 0; background: none; font-size: 1.3rem; line-height: 1; color: var(--ink); cursor: pointer; min-width: 32px; min-height: 32px; }
+.ap-note-close { position: absolute; top: 4px; right: 6px; border: 0; background: none; font-size: 1.3rem; line-height: 1; color: var(--ink); cursor: pointer; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
 .album-canvas .cv-hint { left: 14px; right: auto; bottom: 64px; }
 .ap-bar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; border: 2px solid var(--ink); background: var(--paper); font-family: var(--mono); font-size: .85rem; z-index: 999; }
 .ap-bar > * { padding: 8px 14px; border: 0; border-right: 2px solid var(--ink); background: none; color: var(--ink); font: inherit; text-transform: lowercase; }
@@ -338,7 +340,7 @@ main a:not(.btn):hover { background: linear-gradient(transparent 55%, var(--acce
 
 /* ---------- culture desk ---------- */
 .culture-desk { display: none; position: relative; height: calc(var(--rows, 2) * 250px + 90px); margin-bottom: 36px; border: 3px solid var(--ink); background: var(--paper);
-  background-image: radial-gradient(var(--tint-2) 1.4px, transparent 1.4px); background-size: 22px 22px; overflow: hidden; user-select: none; }
+  overflow: hidden; user-select: none; }
 .culture-desk.is-live { display: block; }
 .cc { background: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 14px 14px 12px; cursor: grab; touch-action: none; }
 .cc:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
@@ -358,3 +360,47 @@ main a:not(.btn):hover { background: linear-gradient(transparent 55%, var(--acce
 /* keep canvas stacking inside each canvas, so dragged items never cover the sticky header */
 .canvas, .album-canvas, .culture-desk { isolation: isolate; }
 .site-header { z-index: 50; }
+
+/* ---------- audit 001 fixes ---------- */
+/* 1C: text that sits on the gradient gets a paper label; big titles get an ink block */
+.page-head h1, .article > h1 { display: inline-block; background: var(--ink); color: var(--paper); padding: .04em .2em .1em; transform: rotate(-1deg); }
+.crumbs, .page-head .mono, .album-meta { display: inline-block; width: fit-content; background: var(--paper); border: 1.5px solid var(--ink); padding: 2px 10px; }
+.page-head .lead, .album-intro { width: fit-content; max-width: 62ch; background: var(--paper); border: 1.5px solid var(--ink); padding: 8px 14px; }
+.page-head > * + * { margin-top: 12px; }
+.article { background: var(--paper); border: 2px solid var(--ink); padding: 28px clamp(18px, 4vw, 40px); }
+.album-intro p { margin: 0; }
+/* 7: panel titles are h2 on home, same look as before */
+.panel > h2.panel-title { margin: 0; font-family: var(--mono); font-weight: 400; font-size: .9rem; line-height: 1.5; letter-spacing: .02em; text-transform: lowercase; filter: url(#ink-soft); }
+.panel > .panel-title { text-transform: lowercase; letter-spacing: .02em; }
+/* 5: empty states */
+.empty { font-family: var(--mono); font-size: .9rem; text-transform: lowercase; margin: 0; padding: 6px 0; }
+.cv-empty { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); background: var(--paper); border: 1.5px dashed var(--ink); padding: 6px 14px; }
+/* 6: inner buttons look like nothing extra */
+.ap-hit, .cc-hit { all: unset; display: block; cursor: inherit; }
+.cc-hit { font: inherit; color: inherit; }
+.ap-hit img { display: block; width: 100%; filter: url(#riso-duotone); pointer-events: none; }
+.ap-hit:focus-visible, .cc-hit:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+/* 11: hover and active states on draggable things */
+.album-canvas .ap:hover, .cc:hover { box-shadow: 7px 7px 0 var(--ink); }
+.album-canvas .ap:active, .cc:active { box-shadow: 2px 2px 0 var(--ink); }
+.ap-bar button:active { background: var(--tint); }
+/* 8: ticker pause */
+.ticker { position: relative; }
+.ticker-toggle { position: absolute; right: 0; top: 0; bottom: 0; z-index: 2; min-width: 44px; border: 0; border-left: 2px solid var(--paper); background: var(--ink); color: var(--accent); font-size: .8rem; cursor: pointer; }
+.ticker-toggle:hover { background: var(--paper); color: var(--ink); }
+.ticker-toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.ticker.is-paused .ticker-track { animation-play-state: paused; }
+.ticker-track { padding-right: 44px; }
+@media (prefers-reduced-motion: reduce) {
+  .ap.pop { animation: none; }
+  .album-canvas.animate .cv-item { transition: none; }
+  .ticker-toggle { display: none; }
+}
+/* 18: mobile nav a bit larger, wraps instead of shrinking */
+@media (max-width: 560px) {
+  nav ul { flex-wrap: wrap; row-gap: 0; }
+  nav a { font-size: .79rem; min-height: 44px; padding: 0 4px; }
+  .nav-ic { width: 15px; height: 15px; }
+}
+.page-head h1, .article > h1, .crumbs, .page-head .mono, .album-meta { display: block; width: fit-content; }
+.panel > .panel-title > span + span { margin-left: auto; }

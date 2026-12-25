@@ -1,12 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 import { fmtDate } from '../lib/format';
+import { lastUpdated } from '../lib/updated';
 const nowTitles = (await getCollection('culture')).filter((c) => c.data.status === 'now').map((c) => c.data.title);
-const dated = [
-  ...(await getCollection('diary')).filter((e) => !e.data.draft).map((e) => e.data.date),
-  ...(await getCollection('albums')).map((e) => e.data.date),
-];
-const last = dated.sort((a, b) => b.getTime() - a.getTime())[0];
+const last = await lastUpdated();
 const ticker = [
   'made by hand, no ai',
   nowTitles.length ? `currently into: ${nowTitles.join(', ')}` : null,
@@ -32,7 +29,8 @@ const active = (href: string) => href === '/' ? path === '/' : path.startsWith(h
     </nav>
   </div>
 </header>
-<div class="ticker" aria-label="Info singkat">
+<div class="ticker" aria-label="Info singkat" data-ticker>
+  <button type="button" class="ticker-toggle" aria-pressed="false" aria-label="Jeda teks berjalan"><span aria-hidden="true">❚❚</span></button>
   <div class="ticker-track">
     {[0, 1].map((n) => (
       <span class="ticker-run" aria-hidden={n === 1 ? 'true' : undefined}>
@@ -41,3 +39,13 @@ const active = (href: string) => href === '/' ? path === '/' : path.startsWith(h
     ))}
   </div>
 </div>
+<script>
+  const t = document.querySelector<HTMLElement>('[data-ticker]');
+  const b = t?.querySelector<HTMLButtonElement>('.ticker-toggle');
+  b?.addEventListener('click', () => {
+    const paused = t!.classList.toggle('is-paused');
+    b.setAttribute('aria-pressed', String(paused));
+    b.setAttribute('aria-label', paused ? 'Putar teks berjalan' : 'Jeda teks berjalan');
+    b.querySelector('span')!.textContent = paused ? '▶' : '❚❚';
+  });
+</script>

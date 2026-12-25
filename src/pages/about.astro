@@ -13,8 +13,8 @@ const { Content } = await render(entry);
   </div>
   <div class="zine-hero" style="grid-template-columns:200px 1fr">
     {me.photo
-      ? <img class="riso about-photo" src={me.photo} alt={`Foto ${me.handle}`} />
-      : <img class="about-photo mascot" src="/mascot/mascot-bored-sky.png" alt="BRDMS mascot, bored (placeholder until the profile photo)" />}
+      ? <img class="riso about-photo" src={me.photo} alt={`Foto ${me.handle}`} width="200" height="200" />
+      : <img class="about-photo mascot" src="/mascot/mascot-bored-sky.png" alt="BRDMS mascot, bored (placeholder until the profile photo)" width="640" height="324" />}
     <div>
       <h2>{me.handle}</h2>
       <p class="lead">{me.bio}</p>
