@@ -4,7 +4,6 @@
   --paper: #F8F9FA;
   --tint: #A8BCE6;        /* ink ~40% */
   --tint-2: #D9E0EE;      /* ink ~12% */
-  --track: #6688D4;       /* gauge track, 3.3:1 on paper */
   --accent: #FFE45C;     /* riso yellow, stickers only */
   --sky-top: #5C86D6;     /* top of the page gradient, ink lifted */
   --page-bg: linear-gradient(180deg, var(--sky-top) 0, color-mix(in srgb, var(--sky-top) 45%, var(--paper)) 16vh, var(--paper) 46vh);
@@ -404,3 +403,11 @@ main a:not(.btn):hover { background: linear-gradient(transparent 55%, var(--acce
 }
 .page-head h1, .article > h1, .crumbs, .page-head .mono, .album-meta { display: block; width: fit-content; }
 .panel > .panel-title > span + span { margin-left: auto; }
+
+/* ---------- interests ---------- */
+.review-list { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--ink); }
+.review-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 12px 0; border-bottom: 2px dotted var(--ink); }
+.review-list li > a { font-family: var(--display); font-size: 1.05rem; }
+.review-list li .meta:last-child { margin-left: auto; }
+.cc-more { display: inline-block; margin-top: 6px; font-family: var(--mono); text-transform: lowercase; cursor: pointer; }
+.article .meta .type-tag { margin-right: 6px; }

@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import { fmtDate } from '../lib/format';
 import { lastUpdated } from '../lib/updated';
-const nowTitles = (await getCollection('culture')).filter((c) => c.data.status === 'now').map((c) => c.data.title);
+const nowTitles = (await getCollection('interests')).filter((c) => c.data.status === 'now').map((c) => c.data.title);
 const last = await lastUpdated();
 const ticker = [
   'made by hand, no ai',
@@ -12,7 +12,7 @@ const ticker = [
 ].filter(Boolean) as string[];
 const links: [string, string, string?][] = [
   ['Home', '/'], ['Diary', '/diary/', 'journal'], ['Albums', '/albums/', 'camera'],
-  ['Culture', '/culture/', 'lamp'], ['Zine', '/zine/', 'icon-b'], ['About', '/about/'],
+  ['Interests', '/interests/', 'lamp'], ['Zine', '/zine/', 'icon-b'], ['About', '/about/'],
 ];
 const path = Astro.url.pathname;
 const active = (href: string) => href === '/' ? path === '/' : path.startsWith(href);

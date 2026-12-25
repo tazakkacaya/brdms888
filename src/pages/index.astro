@@ -1,15 +1,14 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Meter from '../components/Meter.astro';
 import { fmtDate, byDateDesc } from '../lib/format';
 import { lastUpdated } from '../lib/updated';
 
 const diary = (await getCollection('diary')).filter((e) => !e.data.draft).sort(byDateDesc);
 const albums = (await getCollection('albums')).sort(byDateDesc);
-const culture = (await getCollection('culture')).sort(byDateDesc);
+const interests = (await getCollection('interests')).sort(byDateDesc);
 const zine = (await getCollection('zine'))[0];
-const nowItems = culture.filter((c) => c.data.status === 'now');
+const nowItems = interests.filter((c) => c.data.status === 'now');
 const photos = albums.flatMap((a) => a.data.photos.map((p) => ({ ...p, album: a.id }))).slice(0, 6);
 const latestDiary = diary[0];
 const latestAlbum = albums[0];
@@ -54,16 +53,15 @@ const newest = [
       <section class="panel m-into" aria-labelledby="c-title">
         <h2 class="panel-title" id="c-title">Currently into</h2>
         <div class="panel-body">
-          {nowItems.length === 0 && <p class="empty">Lagi nggak ngikutin apa-apa. Lihat semua catatan di bawah.</p>}
+          {nowItems.length === 0 && <p class="empty">Lagi nggak ngikutin apa-apa. Lihat semua review di bawah.</p>}
           {nowItems.map((c) => (
             <div class="mini-item">
               <span class="type-tag">{c.data.type}</span>
-              <strong>{c.data.title}</strong>
+              <strong><a href={`/interests/${c.id}/`}>{c.data.title}</a></strong>
               <span>{c.data.note}</span>
-              {c.data.meter && <div><Meter score={c.data.meter} /></div>}
             </div>
           ))}
-          <p><a href="/culture/">All culture notes</a></p>
+          <p><a href="/interests/">Semua review</a></p>
         </div>
       </section>
       <section class="panel m-activity" aria-labelledby="a-title">

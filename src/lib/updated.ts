@@ -5,7 +5,7 @@ export async function lastUpdated(): Promise<Date | undefined> {
   const dates = [
     ...(await getCollection('diary')).filter((e) => !e.data.draft).map((e) => e.data.date),
     ...(await getCollection('albums')).map((e) => e.data.date),
-    ...(await getCollection('culture')).map((e) => e.data.date),
+    ...(await getCollection('interests')).map((e) => e.data.date),
     ...(await getCollection('zine')).map((e) => e.data.updated),
   ];
   return dates.sort((a, b) => b.getTime() - a.getTime())[0];

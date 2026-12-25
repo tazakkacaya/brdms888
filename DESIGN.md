@@ -12,7 +12,6 @@ Design Read: personal zine site for friends and curious strangers, riso single-i
 | paper | #F8F9FA | background, text on ink | near-white paper; warmer greys looked dull |
 | accent | #FFE45C | small stickers only | riso yellow spot color, gives the page a hand-made, taped-together feel |
 | tint-2 | #D9E0EE | hover fills, quiet surfaces | ink at about 12%, still one ink |
-| track | #6688D4 | Boredom Meter gauge track | 3.3:1 against paper |
 | sky-top | #5C86D6 | top of the page gradient | lifted ink; the gradient is a nod to the Phoning home screen |
 
 Contrast checked: ink on paper 5.68:1, ink on accent 4.71:1, paper on ink 5.68:1, ink on tint-2 4.52:1.
@@ -50,4 +49,8 @@ The gradient sits only at the top of the page and scrolls away with it (it is no
 
 - Home: two columns. Left: profile and small panels. Right: the canvas (name-tag typography as the title), what's new, recent photos.
 - Album detail: a photo canvas with sticky notes for each photo, plus a story view (the default on touch).
-- Culture: a desk of cards above the plain lists.
+- Interests: reviews of things I like (puzzle books, books, film, series, music, games, places). A desk of cards above "currently into" and the full review list; each review has its own page.
+
+## Scope
+
+The site is a personal blog and the place to share the zine. It is not an extension of the zine's content: zine features such as the Boredom Meter stay in the zine.

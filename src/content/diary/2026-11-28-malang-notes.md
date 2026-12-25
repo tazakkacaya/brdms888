@@ -7,4 +7,4 @@ cover: /img/photo-06.svg
 tags: [places, malang]
 relatedAlbum: gabut-weekend
 ---
-Contoh isi (dummy). Daftar tempat dengan Boredom Meter dan stempel masing-masing.
+Contoh isi (dummy). Daftar tempat yang dikunjungi selama di Malang.

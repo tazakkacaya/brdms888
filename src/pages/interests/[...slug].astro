@@ -1,0 +1,30 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { fmtDate, byDateDesc } from '../../lib/format';
+import { TYPE_LABEL } from '../../lib/interests';
+
+export async function getStaticPaths() {
+  const items = (await getCollection('interests')).sort(byDateDesc);
+  return items.map((item, i) => ({ params: { slug: item.id }, props: { item, newer: items[i - 1], older: items[i + 1] } }));
+}
+const { item, newer, older } = Astro.props;
+const { Content } = await render(item);
+const hasReview = !!item.body && item.body.trim().length > 0;
+---
+<Base title={item.data.title} description={item.data.note}>
+  <article class="article">
+    <p class="crumbs"><a href="/">Home</a> / <a href="/interests/">Interests</a> / {TYPE_LABEL[item.data.type]}</p>
+    <p class="meta"><span class="type-tag">{TYPE_LABEL[item.data.type]}</span> {item.data.status} · {fmtDate(item.data.date)}</p>
+    <h1>{item.data.title}</h1>
+    {item.data.creator && <p class="dek">{item.data.creator}</p>}
+    {item.data.cover && <img class="hero" src={item.data.cover} alt={`Cover: ${item.data.title}`} width="800" height="600" fetchpriority="high" />}
+    <p class="lead">{item.data.note}</p>
+    {hasReview ? <div class="body"><Content /></div> : <p class="empty">Review lengkapnya belum ditulis.</p>}
+    <nav class="album-nav" aria-label="Review lain">
+      {older ? <a href={`/interests/${older.id}/`}>← {older.data.title}</a> : <span></span>}
+      <a href="/interests/">Semua review</a>
+      {newer ? <a href={`/interests/${newer.id}/`}>{newer.data.title} →</a> : <span></span>}
+    </nav>
+  </article>
+</Base>

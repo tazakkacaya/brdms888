@@ -1,4 +1,4 @@
-// Shared drag behaviour for the paper canvases (home, album, culture).
+// Shared drag behaviour for the paper canvases (home, album, interests).
 // Mouse/pen only: on touch screens nothing is draggable, so the page scrolls normally.
 export const canDrag = () => matchMedia('(pointer: fine)').matches;
 

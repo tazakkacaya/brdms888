@@ -37,18 +37,16 @@ const albums = defineCollection({
   }),
 });
 
-// Boredom Meter: score = how well it killed the boredom (1-5).
-// boredAtStart = stamp for how bored you were when you started.
-const culture = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/culture' }),
+// Interests: reviews of things I like. `note` is the one-liner on cards; the markdown body is the full review.
+const interests = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/interests' }),
   schema: z.object({
-    type: z.enum(['book', 'film', 'music', 'puzzle', 'place', 'activity']),
+    type: z.enum(['puzzle', 'book', 'film', 'series', 'music', 'game', 'place', 'other']),
     title: z.string(),
     creator: z.string().optional(),
     status: z.enum(['now', 'done', 'later']),
     note: z.string(),
-    meter: z.number().min(1).max(5).optional(),
-    boredAtStart: z.enum(['gabut parah', 'lumayan', 'iseng']).optional(),
+    cover: z.string().optional(),
     date: z.coerce.date(),
   }),
 });
@@ -83,4 +81,4 @@ const about = defineCollection({
   }),
 });
 
-export const collections = { diary, albums, culture, zine, about };
+export const collections = { diary, albums, interests, zine, about };

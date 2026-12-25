@@ -58,10 +58,10 @@ content:
           - { name: story, label: Cerita foto, type: text, description: "Muncul di catatan kuning saat foto diklik" }
       - { name: body, label: Cerita, type: rich-text }
 
-  - name: culture
-    label: Culture
+  - name: interests
+    label: Interests
     type: collection
-    path: src/content/culture
+    path: src/content/interests
     filename: "{primary}.md"
     view:
       fields: [title, type, status, date]
@@ -74,22 +74,27 @@ content:
         label: Jenis
         type: select
         required: true
-        options: { values: [book, film, music, puzzle, place, activity] }
+        options:
+          values:
+            - { value: puzzle, label: Puzzle book }
+            - { value: book, label: Buku }
+            - { value: film, label: Film }
+            - { value: series, label: Series }
+            - { value: music, label: Musik }
+            - { value: game, label: Game }
+            - { value: place, label: Tempat }
+            - { value: other, label: Lainnya }
       - { name: title, label: Judul, type: string, required: true }
-      - { name: creator, label: Pembuat, type: string, description: "Penulis, sutradara, artis" }
+      - { name: creator, label: Pembuat, type: string, description: "Penulis, sutradara, studio, artis" }
       - name: status
         label: Status
         type: select
         required: true
         options: { values: [now, done, later] }
-      - { name: note, label: Catatan singkat, type: text, required: true }
-      - { name: meter, label: Boredom Meter, type: number, description: "1 sampai 5, seberapa ampuh membunuh bosan" }
-      - name: boredAtStart
-        label: Bosan waktu mulai
-        type: select
-        options: { values: [gabut parah, lumayan, iseng] }
+      - { name: note, label: Ringkasan, type: text, required: true, description: "1-2 kalimat, tampil di kartu dan daftar" }
+      - { name: cover, label: Cover, type: image, options: { path: public/img/interests } }
       - { name: date, label: Tanggal, type: date, required: true }
-      - { name: body, label: Isi (opsional), type: rich-text }
+      - { name: body, label: Review, type: rich-text }
 
   - name: zine
     label: Zine

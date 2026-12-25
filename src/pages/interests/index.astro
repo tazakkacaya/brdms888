@@ -1,0 +1,88 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { byDateDesc, fmtDate } from '../../lib/format';
+import { ICON, TYPE_LABEL } from '../../lib/interests';
+
+const items = (await getCollection('interests')).sort(byDateDesc);
+const now = items.filter((i) => i.data.status === 'now');
+const ROT = [-5, 4, -2, 6, -4, 3, -6, 2];
+const cols = 4;
+const rows = Math.max(1, Math.ceil(items.length / cols));
+const place = (i: number) => ({ x: 3 + (i % cols) * 24 + ((i * 5) % 4), y: 5 + Math.floor(i / cols) * (86 / rows) + ((i * 7) % 5), r: ROT[i % ROT.length] });
+const hasReview = (body?: string) => !!body && body.trim().length > 0;
+---
+<Base title="Interests">
+  <div class="page-head">
+    <p class="mono">Interests</p>
+    <h1>Interests</h1>
+    <p class="lead">Review hal-hal yang saya suka: puzzle book, buku, film, series, musik, game, dan lainnya.</p>
+  </div>
+
+  <section class="culture-desk" data-desk aria-label="Meja interests: geser kartu, klik untuk membuka catatan" style={`--rows:${rows}`}>
+    {items.map((c, i) => {
+      const pos = place(i);
+      return (
+        <article class="cv-item cc" style={`--x:${pos.x}%;--y:${pos.y}%;--r:${pos.r}deg;--w:21%`}>
+          <img class="cc-ic" src={`/doodles/${ICON[c.data.type]}.svg`} alt="" draggable="false" width="38" height="38" />
+          <span class="type-tag">{TYPE_LABEL[c.data.type]}</span>
+          <span class="cc-status">{c.data.status}</span>
+          <h3><button type="button" class="cc-hit" aria-expanded="false">{c.data.title}</button></h3>
+          {c.data.creator && <p class="cc-by">{c.data.creator}</p>}
+          <div class="cc-note">
+            <p>{c.data.note}</p>
+            {hasReview(c.body) && <a class="cc-more" href={`/interests/${c.id}/`}>baca review →</a>}
+          </div>
+        </article>
+      );
+    })}
+    {items.length === 0 && <p class="empty cv-empty">Belum ada review.</p>}
+    <p class="cv-hint" aria-hidden="true">↖ geser kartu · klik kartu = buka catatan</p>
+  </section>
+
+  <h2>Currently into</h2>
+  {now.length === 0 && <p class="empty">Lagi nggak ngikutin apa-apa.</p>}
+  <div class="culture-grid">
+    {now.map((c) => (
+      <article class="panel"><div class="panel-title"><span>{TYPE_LABEL[c.data.type]}</span><span>now</span></div>
+        <div class="panel-body">
+          <h3><a href={`/interests/${c.id}/`}>{c.data.title}</a></h3>
+          {c.data.creator && <p class="meta">{c.data.creator}</p>}
+          <p>{c.data.note}</p>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <h2 style="margin-top:36px">Semua review</h2>
+  {items.length === 0 && <p class="empty">Belum ada review.</p>}
+  <ul class="review-list">
+    {items.map((c) => (
+      <li>
+        <span class="type-tag">{TYPE_LABEL[c.data.type]}</span>
+        <a href={`/interests/${c.id}/`}>{c.data.title}</a>
+        {c.data.creator && <span class="meta">{c.data.creator}</span>}
+        <span class="meta">{c.data.status} · {fmtDate(c.data.date)}</span>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<script>
+  import { canDrag, makeDraggable } from '../../scripts/canvas';
+  const desk = document.querySelector<HTMLElement>('[data-desk]');
+  if (desk && canDrag()) {
+    desk.classList.add('is-live');
+    const toggle = (el: HTMLElement) => {
+      const open = el.classList.toggle('open');
+      el.querySelector('.cc-hit')!.setAttribute('aria-expanded', String(open));
+    };
+    desk.querySelectorAll<HTMLElement>('.cc').forEach((card) => {
+      makeDraggable(card, toggle);
+      // keyboard (Enter/Space on the title button); mouse taps arrive through makeDraggable
+      card.querySelector('.cc-hit')!.addEventListener('click', (e) => { if ((e as MouseEvent).detail === 0) toggle(card); });
+      // the review link inside an open card must still work with the mouse
+      card.querySelector('.cc-more')?.addEventListener('pointerdown', (e) => e.stopPropagation());
+    });
+  }
+</script>
