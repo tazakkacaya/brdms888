@@ -1,7 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Lightbox from '../components/Lightbox.astro';
 import { fmtDate } from '../lib/format';
 const issues = (await getCollection('zine')).sort((a, b) => b.data.issue - a.data.issue);
 const issue = issues[0];
@@ -9,7 +8,6 @@ const others = issues.slice(1);
 const { Content } = issue ? await render(issue) : { Content: null };
 const hasNote = !!issue?.body?.trim();
 const num = (n: number) => String(n).padStart(2, '0');
-const ROT = [-4, 3, -2, 5, -3];
 ---
 <Base title="Zine">
   <div class="page-head">
@@ -37,18 +35,6 @@ const ROT = [-4, 3, -2, 5, -3];
         </div>
       </div>
 
-      <section class="zine-section">
-        <h2>Intip isinya</h2>
-        {issue.data.preview.length === 0 && <p class="empty">Preview halaman menyusul.</p>}
-        <div class="zine-preview">
-          {issue.data.preview.map((pg, i) => (
-            <button type="button" class="zine-page" data-photo data-src={pg.src} data-alt={pg.alt} data-caption={pg.alt}
-              style={`--r:${ROT[i % ROT.length]}deg`} aria-label={`Perbesar: ${pg.alt}`}>
-              <img src={pg.src} alt={pg.alt} loading="lazy" width="600" height="450" />
-            </button>
-          ))}
-        </div>
-      </section>
 
       <section class="zine-section zine-cols">
         <div class="panel"><h2 class="panel-title">daftar isi</h2><div class="panel-body">
@@ -69,5 +55,4 @@ const ROT = [-4, 3, -2, 5, -3];
       )}
     </>
   )}
-  <Lightbox />
 </Base>
