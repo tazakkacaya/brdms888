@@ -1,6 +1,8 @@
 ---
 handle: boredoms888
-bio: Dummy bio. Ganti dengan bio aslimu, dua atau tiga kalimat.
+bio: >-
+  Just a log drifting down the river of life, collecting experiences and doing
+  things I enjoy.
 status: pusing garap tesis
 interests:
   - puzzle/riddle
