@@ -13,6 +13,12 @@ const photos = albums.flatMap((a) => a.data.photos.map((p) => ({ ...p, album: a.
 const latestDiary = diary[0];
 const latestAlbum = albums[0];
 const me = (await getEntry('about', 'index'))!.data;
+const canvasPhotos = albums.flatMap((a) => a.data.photos).slice(0, 3);
+const newest = [
+  { k: 'diary', d: latestDiary?.data.date },
+  { k: 'album', d: latestAlbum?.data.date },
+  { k: 'zine', d: zine?.data.updated },
+].filter((x) => x.d).sort((a, b) => b.d!.getTime() - a.d!.getTime())[0]?.k;
 ---
 <Base updated={fmtDate(new Date('2026-12-16'))}>
   <div class="home">
@@ -44,53 +50,6 @@ const me = (await getEntry('about', 'index'))!.data;
           <a class="btn" href="/guestbook/">Leave a note</a>
         </div>
       </section>
-    </div>
-
-    <div class="col">
-      <section class="masthead m-masthead">
-        <h1>BRDMS</h1>
-        <p>A collection of nothing in particular.</p>
-        <div class="collage" aria-hidden="true">
-          <img src="/img/photo-01.svg" alt="" /><img src="/img/photo-02.svg" alt="" /><img src="/img/photo-03.svg" alt="" />
-        </div>
-        <img class="doodle" style="right:18px;top:14px" src="/doodles/star-big.svg" alt="" />
-        <img class="doodle" style="right:90px;bottom:10px;transform:rotate(12deg)" src="/doodles/spiral.svg" alt="" />
-      </section>
-
-      <section class="panel m-new" aria-labelledby="n-title">
-        <div class="panel-title" id="n-title">What's new?</div>
-        <div class="panel-body updates">
-          <article>
-            <span class="meta">Diary / {fmtDate(latestDiary.data.date)}</span>
-            <h3><a href={`/diary/${latestDiary.id}/`}>{latestDiary.data.title}</a></h3>
-            <p>{latestDiary.data.excerpt}</p>
-          </article>
-          <article>
-            <span class="meta">Album / {fmtDate(latestAlbum.data.date)}</span>
-            <h3><a href={`/albums/${latestAlbum.id}/`}>{latestAlbum.data.title}</a></h3>
-            <p>{latestAlbum.data.photos.length} photos</p>
-          </article>
-          <article>
-            <span class="meta">Zine / {fmtDate(zine.data.updated)}</span>
-            <h3><a href="/zine/">Issue #{zine.data.issue}: {zine.data.title}</a></h3>
-            <p>Status: {zine.data.status}</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="panel m-photos" aria-labelledby="ph-title">
-        <div class="panel-title" id="ph-title">Recent photos</div>
-        <div class="panel-body">
-          <div class="thumbs">
-            {photos.map((p) => (
-              <a href={`/albums/${p.album}/`}><img src={p.src} alt={p.alt} loading="lazy" /></a>
-            ))}
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <div class="col">
       <section class="panel m-into" aria-labelledby="c-title">
         <div class="panel-title" id="c-title">Currently into</div>
         <div class="panel-body">
@@ -113,5 +72,90 @@ const me = (await getEntry('about', 'index'))!.data;
         </div>
       </section>
     </div>
+
+    <div class="col">
+      <section class="canvas m-canvas" aria-labelledby="brdms-title" data-canvas>
+        <h1 id="brdms-title" class="cv-item cv-title" style="--x:30%;--y:8%;--r:-3deg">BRDMS</h1>
+        <p class="cv-item cv-tag" style="--x:33%;--y:40%;--r:-1deg">a collection of nothing in particular.</p>
+        {canvasPhotos.map((p, i) => (
+          <figure class="cv-item cv-photo" style={`--x:${[3, 73, 76][i]}%;--y:${[10, 3, 50][i]}%;--r:${[-7, 6, -4][i]}deg;--w:${[24, 21, 19][i]}%`} aria-hidden="true">
+            <img src={p.src} alt="" draggable="false" />
+            <figcaption>{p.caption || p.alt}</figcaption>
+          </figure>
+        ))}
+        <img class="cv-item cv-doodle" style="--x:31%;--y:56%;--r:-3deg;--w:22%" src="/mascot/mascot-bored-sky.png" alt="" draggable="false" />
+        <img class="cv-item cv-doodle" style="--x:2%;--y:60%;--r:-9deg;--w:22%" src="/type/name-tag.svg" alt="" draggable="false" />
+        <img class="cv-item cv-doodle" style="--x:61%;--y:2%;--r:12deg;--w:7%" src="/doodles/star-big.svg" alt="" draggable="false" />
+        <img class="cv-item cv-doodle" style="--x:58%;--y:72%;--r:0deg;--w:8%" src="/doodles/spiral.svg" alt="" draggable="false" />
+        <img class="cv-item cv-doodle" style="--x:92%;--y:38%;--r:14deg;--w:7%" src="/doodles/camera.svg" alt="" draggable="false" />
+        <img class="cv-item cv-doodle" style="--x:24%;--y:4%;--r:0deg;--w:4%" src="/doodles/sparkle-big.svg" alt="" draggable="false" />
+        <p class="cv-hint" aria-hidden="true">↖ geser-geser aja</p>
+      </section>
+
+      <section class="panel m-new" aria-labelledby="n-title">
+        <div class="panel-title" id="n-title">What's new?</div>
+        <div class="panel-body updates">
+          <article class="upd">
+            {newest === 'diary' && <span class="burst">baru!</span>}
+            <span class="meta">Diary / {fmtDate(latestDiary.data.date)}</span>
+            <h3><a href={`/diary/${latestDiary.id}/`}>{latestDiary.data.title}</a></h3>
+            <p>{latestDiary.data.excerpt}</p>
+          </article>
+          <article class="upd">
+            {newest === 'album' && <span class="burst">baru!</span>}
+            <span class="meta">Album / {fmtDate(latestAlbum.data.date)}</span>
+            <h3><a href={`/albums/${latestAlbum.id}/`}>{latestAlbum.data.title}</a></h3>
+            <p>{latestAlbum.data.photos.length} photos</p>
+          </article>
+          <article class="upd">
+            {newest === 'zine' && <span class="burst">baru!</span>}
+            <span class="meta">Zine / {fmtDate(zine.data.updated)}</span>
+            <h3><a href="/zine/">Issue #{zine.data.issue}: {zine.data.title}</a></h3>
+            <p>Status: {zine.data.status}</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel m-photos" aria-labelledby="ph-title">
+        <div class="panel-title" id="ph-title">Recent photos</div>
+        <div class="panel-body">
+          <div class="thumbs">
+            {photos.map((p) => (
+              <a href={`/albums/${p.album}/`}><img src={p.src} alt={p.alt} loading="lazy" /></a>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+
   </div>
 </Base>
+
+<script>
+  // Drag the canvas items around. Mouse/pen only: on touch screens the canvas stays still so the page can scroll.
+  const canvas = document.querySelector<HTMLElement>('[data-canvas]');
+  if (canvas && matchMedia('(pointer: fine)').matches) {
+    canvas.classList.add('is-live');
+    let z = 10;
+    canvas.querySelectorAll<HTMLElement>('.cv-item').forEach((el) => {
+      let sx = 0, sy = 0, dx = 0, dy = 0;
+      el.addEventListener('pointerdown', (e) => {
+        if ((e.target as HTMLElement).closest('a')) return;
+        e.preventDefault();
+        el.setPointerCapture(e.pointerId);
+        el.style.zIndex = String(++z);
+        el.classList.add('is-drag');
+        sx = e.clientX - dx; sy = e.clientY - dy;
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (!el.hasPointerCapture(e.pointerId)) return;
+        dx = e.clientX - sx; dy = e.clientY - sy;
+        el.style.setProperty('--dx', `${dx}px`);
+        el.style.setProperty('--dy', `${dy}px`);
+      });
+      const end = (e: PointerEvent) => { if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId); el.classList.remove('is-drag'); };
+      el.addEventListener('pointerup', end);
+      el.addEventListener('pointercancel', end);
+    });
+  }
+</script>

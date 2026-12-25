@@ -1,4 +1,18 @@
 ---
+import { getCollection } from 'astro:content';
+import { fmtDate } from '../lib/format';
+const nowTitles = (await getCollection('culture')).filter((c) => c.data.status === 'now').map((c) => c.data.title);
+const dated = [
+  ...(await getCollection('diary')).filter((e) => !e.data.draft).map((e) => e.data.date),
+  ...(await getCollection('albums')).map((e) => e.data.date),
+];
+const last = dated.sort((a, b) => b.getTime() - a.getTime())[0];
+const ticker = [
+  'made by hand, no ai',
+  nowTitles.length ? `currently into: ${nowTitles.join(', ')}` : null,
+  last ? `last update ${fmtDate(last)}` : null,
+  'boredoms #01 coming soon',
+].filter(Boolean) as string[];
 const links: [string, string, string?][] = [
   ['Home', '/'], ['Diary', '/diary/', 'journal'], ['Albums', '/albums/', 'camera'],
   ['Culture', '/culture/', 'lamp'], ['Zine', '/zine/', 'icon-b'], ['About', '/about/'],
@@ -18,3 +32,12 @@ const active = (href: string) => href === '/' ? path === '/' : path.startsWith(h
     </nav>
   </div>
 </header>
+<div class="ticker" aria-label="Info singkat">
+  <div class="ticker-track">
+    {[0, 1].map((n) => (
+      <span class="ticker-run" aria-hidden={n === 1 ? 'true' : undefined}>
+        {ticker.map((t) => <><span>{t}</span><b aria-hidden="true">✱</b></>)}
+      </span>
+    ))}
+  </div>
+</div>
