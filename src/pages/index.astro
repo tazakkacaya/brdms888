@@ -57,11 +57,11 @@ const newest = [
           {nowItems.map((c) => (
             <div class="mini-item">
               <span class="type-tag">{c.data.type}</span>
-              <strong><a href={`/interests/${c.id}/`}>{c.data.title}</a></strong>
+              <strong><a href={`/review/${c.id}/`}>{c.data.title}</a></strong>
               <span>{c.data.note}</span>
             </div>
           ))}
-          <p><a href="/interests/">Semua review</a></p>
+          <p><a href="/review/">Semua review</a></p>
         </div>
       </section>
       <section class="panel m-activity" aria-labelledby="a-title">

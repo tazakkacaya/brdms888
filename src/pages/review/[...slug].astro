@@ -14,7 +14,7 @@ const hasReview = !!item.body && item.body.trim().length > 0;
 ---
 <Base title={item.data.title} description={item.data.note}>
   <article class="article">
-    <p class="crumbs"><a href="/">Home</a> / <a href="/interests/">Interests</a> / {TYPE_LABEL[item.data.type]}</p>
+    <p class="crumbs"><a href="/">Home</a> / <a href="/review/">Review</a> / {TYPE_LABEL[item.data.type]}</p>
     <p class="meta"><span class="type-tag">{TYPE_LABEL[item.data.type]}</span> {item.data.status} · {fmtDate(item.data.date)}</p>
     <h1>{item.data.title}</h1>
     {item.data.creator && <p class="dek">{item.data.creator}</p>}
@@ -22,9 +22,9 @@ const hasReview = !!item.body && item.body.trim().length > 0;
     <p class="lead">{item.data.note}</p>
     {hasReview ? <div class="body"><Content /></div> : <p class="empty">Review lengkapnya belum ditulis.</p>}
     <nav class="album-nav" aria-label="Review lain">
-      {older ? <a href={`/interests/${older.id}/`}>← {older.data.title}</a> : <span></span>}
-      <a href="/interests/">Semua review</a>
-      {newer ? <a href={`/interests/${newer.id}/`}>{newer.data.title} →</a> : <span></span>}
+      {older ? <a href={`/review/${older.id}/`}>← {older.data.title}</a> : <span></span>}
+      <a href="/review/">Semua review</a>
+      {newer ? <a href={`/review/${newer.id}/`}>{newer.data.title} →</a> : <span></span>}
     </nav>
   </article>
 </Base>

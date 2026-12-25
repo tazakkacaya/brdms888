@@ -5,14 +5,13 @@ import { lastUpdated } from '../lib/updated';
 const nowTitles = (await getCollection('interests')).filter((c) => c.data.status === 'now').map((c) => c.data.title);
 const last = await lastUpdated();
 const ticker = [
-  'made by hand, no ai',
   nowTitles.length ? `currently into: ${nowTitles.join(', ')}` : null,
   last ? `last update ${fmtDate(last)}` : null,
   'boredoms #01 coming soon',
 ].filter(Boolean) as string[];
 const links: [string, string, string?][] = [
   ['Home', '/'], ['Diary', '/diary/', 'journal'], ['Albums', '/albums/', 'camera'],
-  ['Interests', '/interests/', 'lamp'], ['Zine', '/zine/', 'icon-b'], ['About', '/about/'],
+  ['Review', '/review/', 'lamp'], ['Zine', '/zine/', 'icon-b'], ['About', '/about/'],
 ];
 const path = Astro.url.pathname;
 const active = (href: string) => href === '/' ? path === '/' : path.startsWith(href);

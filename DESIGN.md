@@ -49,7 +49,7 @@ The gradient sits only at the top of the page and scrolls away with it (it is no
 
 - Home: two columns. Left: profile and small panels. Right: the canvas (name-tag typography as the title), what's new, recent photos.
 - Album detail: a photo canvas with sticky notes for each photo, plus a story view (the default on touch).
-- Interests: reviews of things I like (puzzle books, books, film, series, music, games, places). A desk of cards above "currently into" and the full review list; each review has its own page.
+- Review: reviews of things I like (puzzle books, books, film, series, music, games, places). A desk of cards above "currently into" and the full review list; each review has its own page.
 
 ## Scope
 

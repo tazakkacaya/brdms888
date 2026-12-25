@@ -8,7 +8,6 @@ const { Content } = await render(entry);
 ---
 <Base title="About">
   <div class="page-head">
-    <p class="mono">About</p>
     <h1>About</h1>
   </div>
   <div class="zine-hero" style="grid-template-columns:200px 1fr">
@@ -22,7 +21,6 @@ const { Content } = await render(entry);
       {me.interests.length > 0 && <div class="panel"><div class="panel-title">Interests</div><div class="panel-body"><p>{me.interests.join(', ')}</p></div></div>}
       {me.favourites.length > 0 && <div class="panel"><div class="panel-title">Favourites</div><div class="panel-body"><ul class="plain">{me.favourites.map((f) => <li>{f}</li>)}</ul></div></div>}
       {me.links.length > 0 && <div class="panel"><div class="panel-title">Elsewhere</div><div class="panel-body"><ul class="plain">{me.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}</ul></div></div>}
-      <p>Situs ini dan zine-nya dibuat dengan tangan, tanpa AI.</p>
     </div>
   </div>
 </Base>

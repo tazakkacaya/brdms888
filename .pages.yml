@@ -59,7 +59,7 @@ content:
       - { name: body, label: Cerita, type: rich-text }
 
   - name: interests
-    label: Interests
+    label: Review
     type: collection
     path: src/content/interests
     filename: "{primary}.md"
