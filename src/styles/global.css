@@ -292,3 +292,6 @@ main a:not(.btn):hover { background: linear-gradient(transparent 55%, var(--acce
 .btn.btn-accent { background: var(--accent); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink), 3px 3px 0 var(--ink); }
 .btn.btn-accent:hover { background: var(--ink); color: var(--accent); }
 .panel > .panel-title { justify-content: flex-start; }
+
+.cv-title-tag { margin: 0; z-index: 3; line-height: 0; }
+.cv-title-tag img { display: block; width: 100%; pointer-events: none; }

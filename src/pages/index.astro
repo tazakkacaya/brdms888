@@ -75,21 +75,21 @@ const newest = [
 
     <div class="col">
       <section class="canvas m-canvas" aria-labelledby="brdms-title" data-canvas>
-        <h1 id="brdms-title" class="cv-item cv-title" style="--x:30%;--y:8%;--r:-3deg">BRDMS</h1>
-        <p class="cv-item cv-tag" style="--x:33%;--y:40%;--r:-1deg">a collection of nothing in particular.</p>
+        <h1 id="brdms-title" class="cv-item cv-title-tag" style="--x:31%;--y:3%;--r:-4deg;--w:34%"><img src="/type/name-tag.svg" alt="BRDMS: Hello, my name is BOREDOMS" draggable="false" /></h1>
+        <p class="cv-item cv-tag" style="--x:30%;--y:47%;--r:-1deg">a collection of nothing in particular.</p>
         {canvasPhotos.map((p, i) => (
           <figure class="cv-item cv-photo" style={`--x:${[3, 73, 76][i]}%;--y:${[10, 3, 50][i]}%;--r:${[-7, 6, -4][i]}deg;--w:${[24, 21, 19][i]}%`} aria-hidden="true">
             <img src={p.src} alt="" draggable="false" />
             <figcaption>{p.caption || p.alt}</figcaption>
           </figure>
         ))}
-        <img class="cv-item cv-doodle" style="--x:31%;--y:56%;--r:-3deg;--w:22%" src="/mascot/mascot-bored-sky.png" alt="" draggable="false" />
-        <img class="cv-item cv-doodle" style="--x:2%;--y:60%;--r:-9deg;--w:22%" src="/type/name-tag.svg" alt="" draggable="false" />
+        <img class="cv-item cv-doodle" style="--x:31%;--y:60%;--r:-3deg;--w:22%" src="/mascot/mascot-bored-sky.png" alt="" draggable="false" />
+        <img class="cv-item cv-doodle" style="--x:5%;--y:66%;--r:0deg;--w:12%" src="/doodles/spiral-ring.svg" alt="" draggable="false" />
         <img class="cv-item cv-doodle" style="--x:61%;--y:2%;--r:12deg;--w:7%" src="/doodles/star-big.svg" alt="" draggable="false" />
-        <img class="cv-item cv-doodle" style="--x:58%;--y:72%;--r:0deg;--w:8%" src="/doodles/spiral.svg" alt="" draggable="false" />
+        <img class="cv-item cv-doodle" style="--x:47%;--y:78%;--r:0deg;--w:7%" src="/doodles/spiral.svg" alt="" draggable="false" />
         <img class="cv-item cv-doodle" style="--x:92%;--y:38%;--r:14deg;--w:7%" src="/doodles/camera.svg" alt="" draggable="false" />
         <img class="cv-item cv-doodle" style="--x:24%;--y:4%;--r:0deg;--w:4%" src="/doodles/sparkle-big.svg" alt="" draggable="false" />
-        <p class="cv-item cv-hi" style="--x:52%;--y:47%;--r:10deg" aria-hidden="true">hai!<br>mampir<br>dulu ✱</p>
+        <p class="cv-item cv-hi" style="--x:57%;--y:57%;--r:10deg" aria-hidden="true">hai!<br>mampir<br>dulu ✱</p>
         <p class="cv-hint" aria-hidden="true">↖ geser-geser aja</p>
       </section>
 
