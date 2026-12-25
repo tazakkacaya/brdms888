@@ -13,6 +13,7 @@ interests:
 favourites:
   - ac milan
   - pokemon
+  - kaiwageki (会話劇) comedy dramas
 links:
   - label: instagram
     url: https://www.instagram.com/boredoms888/
