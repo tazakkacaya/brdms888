@@ -273,7 +273,7 @@ main a:not(.btn):hover { background: linear-gradient(transparent 55%, var(--acce
 .panel > .panel-title::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: var(--accent); vertical-align: 1px; }
 /* washi tape on photos */
 .cv-photo::before, .home .thumbs a::before { content: ''; position: absolute; left: 50%; top: -10px; width: 38%; height: 18px; transform: translateX(-50%) rotate(-4deg);
-  background: color-mix(in srgb, var(--accent) 80%, transparent); border-left: 2px dotted rgba(0,0,0,.08); border-right: 2px dotted rgba(0,0,0,.08); z-index: 2; }
+  background: color-mix(in srgb, var(--accent) 55%, transparent); border-left: 2px dotted rgba(0,0,0,.06); border-right: 2px dotted rgba(0,0,0,.06); z-index: 2; }
 .home .thumbs a { position: relative; display: block; }
 .home .thumbs a:nth-child(even)::before { transform: translateX(-50%) rotate(5deg); }
 .home .thumbs a::before { width: 46%; height: 14px; top: -7px; }
