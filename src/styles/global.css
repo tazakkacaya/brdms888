@@ -354,3 +354,7 @@ main a:not(.btn):hover { background: linear-gradient(transparent 55%, var(--acce
 .cc.open .cc-note { display: block; }
 .cc.open { box-shadow: 6px 6px 0 var(--ink); }
 .culture-desk .cv-hint { position: absolute; right: 12px; bottom: 8px; }
+
+/* keep canvas stacking inside each canvas, so dragged items never cover the sticky header */
+.canvas, .album-canvas, .culture-desk { isolation: isolate; }
+.site-header { z-index: 50; }
