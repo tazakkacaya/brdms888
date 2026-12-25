@@ -1,0 +1,115 @@
+# Pages CMS config: https://app.pagescms.org
+# Each collection maps to a folder in src/content. Field names must match
+# src/content.config.ts, or the site build fails.
+
+media:
+  input: public/img
+  output: /img
+
+content:
+  - name: diary
+    label: Diary
+    type: collection
+    path: src/content/diary
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, date, category, draft]
+      primary: title
+      default:
+        sort: date
+        order: desc
+    fields:
+      - { name: title, label: Judul, type: string, required: true }
+      - { name: date, label: Tanggal, type: date, required: true }
+      - { name: category, label: Kategori, type: string, required: true, description: "Contoh: Thoughts, Travel, Playlist" }
+      - { name: excerpt, label: Ringkasan, type: text, required: true, description: "1-2 kalimat, tampil di daftar post" }
+      - { name: cover, label: Cover, type: image, options: { path: public/img/diary } }
+      - { name: tags, label: Tags, type: string, list: true }
+      - { name: relatedAlbum, label: Album terkait, type: string, description: "Nama file album tanpa .md, contoh: gabut-weekend" }
+      - { name: draft, label: Draft (sembunyikan), type: boolean, default: false }
+      - { name: body, label: Isi, type: rich-text }
+
+  - name: albums
+    label: Albums
+    type: collection
+    path: src/content/albums
+    filename: "{primary}.md"
+    view:
+      fields: [title, date, location]
+      primary: title
+      default:
+        sort: date
+        order: desc
+    fields:
+      - { name: title, label: Judul, type: string, required: true }
+      - { name: date, label: Tanggal, type: date, required: true }
+      - { name: category, label: Kategori, type: string, required: true, description: "Contoh: Travel, Daily" }
+      - { name: location, label: Lokasi, type: string }
+      - { name: cover, label: Cover, type: image, required: true, options: { path: public/img/albums } }
+      - name: photos
+        label: Foto
+        type: object
+        list: true
+        fields:
+          - { name: src, label: Foto, type: image, required: true, options: { path: public/img/albums } }
+          - { name: alt, label: Deskripsi foto, type: string, required: true }
+          - { name: caption, label: Caption, type: string }
+      - { name: body, label: Cerita, type: rich-text }
+
+  - name: culture
+    label: Culture
+    type: collection
+    path: src/content/culture
+    filename: "{primary}.md"
+    view:
+      fields: [title, type, status, date]
+      primary: title
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: type
+        label: Jenis
+        type: select
+        required: true
+        options: { values: [book, film, music, puzzle, place, activity] }
+      - { name: title, label: Judul, type: string, required: true }
+      - { name: creator, label: Pembuat, type: string, description: "Penulis, sutradara, artis" }
+      - name: status
+        label: Status
+        type: select
+        required: true
+        options: { values: [now, done, later] }
+      - { name: note, label: Catatan singkat, type: text, required: true }
+      - { name: meter, label: Boredom Meter, type: number, description: "1 sampai 5, seberapa ampuh membunuh bosan" }
+      - name: boredAtStart
+        label: Bosan waktu mulai
+        type: select
+        options: { values: [gabut parah, lumayan, iseng] }
+      - { name: date, label: Tanggal, type: date, required: true }
+      - { name: body, label: Isi (opsional), type: rich-text }
+
+  - name: zine
+    label: Zine
+    type: collection
+    path: src/content/zine
+    filename: "issue-{issue}.md"
+    view:
+      fields: [title, issue, status]
+      primary: title
+    fields:
+      - { name: issue, label: Nomor issue, type: number, required: true }
+      - { name: title, label: Judul, type: string, required: true }
+      - { name: year, label: Tahun, type: number, required: true }
+      - name: status
+        label: Status
+        type: select
+        required: true
+        options: { values: [coming soon, available, sold out] }
+      - { name: cover, label: Cover, type: image, required: true, options: { path: public/img } }
+      - { name: description, label: Deskripsi, type: text, required: true }
+      - { name: pages, label: Jumlah halaman, type: number }
+      - { name: contents, label: Isi zine, type: string, list: true, required: true }
+      - { name: availability, label: Cara mendapatkan, type: text, required: true }
+      - { name: updated, label: Terakhir diupdate, type: date, required: true }
+      - { name: body, label: Catatan editor, type: rich-text }
