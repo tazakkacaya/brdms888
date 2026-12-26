@@ -491,3 +491,7 @@ main a:not(.btn):hover { background: linear-gradient(transparent 55%, var(--acce
   .m-canvas .cv-hi { width: 62px; height: 62px; font-size: .62rem; line-height: 1.15; }
   .m-canvas .cv-tap-hint { font-size: .68rem; }
 }
+
+/* Gambar di dalam tulisan: batasi tinggi supaya poster portrait tidak memenuhi layar */
+.article .hero, .article .body img { display: block; width: auto; height: auto; max-width: 100%; max-height: min(360px, 60vh); margin-inline: auto; }
+.article .hero { margin-bottom: 24px; }
