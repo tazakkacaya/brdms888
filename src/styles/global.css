@@ -250,7 +250,7 @@ h1, h2, .archive-year { filter: url(#ink); }
 .canvas.is-live .cv-item { cursor: grab; touch-action: none; }
 .canvas .cv-item.is-drag { cursor: grabbing; filter: drop-shadow(6px 8px 0 color-mix(in srgb, var(--ink) 30%, transparent)); }
 .cv-title { background: var(--ink); color: var(--paper); font-family: var(--condensed); font-weight: 400; font-size: clamp(3rem, 9vw, 7rem); line-height: .95; padding: .02em .16em .08em; margin: 0; z-index: 3; }
-.cv-tag { font-family: var(--mono); font-size: .9rem; background: var(--paper); border: 1.5px solid var(--ink); padding: 2px 10px; z-index: 3; }
+.cv-tag { font-family: var(--mono); font-size: clamp(.68rem, 1.15vw, .9rem); white-space: nowrap; background: var(--paper); border: 1.5px solid var(--ink); padding: 2px 10px; z-index: 3; }
 .cv-photo { background: var(--paper); border: 2px solid var(--ink); padding: 6px 6px 22px; box-shadow: 4px 4px 0 var(--ink); }
 .cv-photo img { display: block; width: 100%; filter: url(#riso-duotone); pointer-events: none; }
 .cv-photo figcaption { position: absolute; left: 8px; bottom: 3px; font-family: var(--mono); font-size: .7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100% - 16px); }
