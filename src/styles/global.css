@@ -453,3 +453,12 @@ main a:not(.btn):hover { background: linear-gradient(transparent 55%, var(--acce
   .gb-jump:hover, .gb-jump:focus-visible { background: var(--ink); color: var(--paper); box-shadow: inset 0 0 0 2px var(--ink), 4px 4px 0 var(--ink); }
   .gb-jump:active { transform: translate(3px, 3px); box-shadow: inset 0 0 0 2px var(--ink), 1px 1px 0 var(--ink); }
 }
+
+/* Halaman About: dua kolom di desktop, satu kolom di HP */
+.zine-hero.about-hero { grid-template-columns: 200px minmax(0, 1fr); }
+@media (max-width: 760px) {
+  .zine-hero.about-hero { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .about-hero > .about-photo { width: 120px; height: 120px; justify-self: center; }
+  .about-hero > .about-photo.mascot { padding: 14px; }
+  .about-hero h2 { text-align: center; }
+}

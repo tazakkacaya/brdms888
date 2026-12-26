@@ -13,7 +13,7 @@ const showBody = body.length > 0 && body !== me.bio.trim();
   <div class="page-head">
     <h1>About</h1>
   </div>
-  <div class="zine-hero" style="grid-template-columns:200px 1fr">
+  <div class="zine-hero about-hero">
     {me.photo
       ? <img class="riso about-photo" src={me.photo} alt={`Foto ${me.handle}`} width="200" height="200" />
       : <img class="about-photo mascot" src="/mascot/mascot-bored-sky.png" alt="BRDMS mascot, bored (placeholder until the profile photo)" width="640" height="324" />}
