@@ -91,6 +91,7 @@ const newest = [
         <img class="cv-item cv-doodle" style="--x:24%;--y:4%;--r:0deg;--w:4%" src="/doodles/sparkle-big.svg" alt="" draggable="false" width="183" height="288" />
         <p class="cv-item cv-hi" style="--x:57%;--y:57%;--r:10deg" aria-hidden="true">hai!<br>mampir<br>dulu ✱</p>
         <p class="cv-hint" aria-hidden="true">↖ geser-geser aja</p>
+        <p class="cv-tap-hint" aria-hidden="true">tap di mana aja ✱</p>
       </section>
 
       <section class="panel m-new" aria-labelledby="n-title">
@@ -136,9 +137,12 @@ const newest = [
 
 <script>
   import { canDrag, makeDraggable } from '../scripts/canvas';
+  import { enableStickers } from '../scripts/stickers';
   const canvas = document.querySelector<HTMLElement>('[data-canvas]');
   if (canvas && canDrag()) {
     canvas.classList.add('is-live');
     canvas.querySelectorAll<HTMLElement>('.cv-item').forEach((el) => makeDraggable(el));
+  } else if (canvas) {
+    enableStickers(canvas);
   }
 </script>
