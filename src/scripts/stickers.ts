@@ -21,8 +21,11 @@ export function enableStickers(canvas: HTMLElement) {
     img.src = src;
     img.alt = '';
     img.className = /png/.test(src.slice(0, 40)) ? 'sticker wide' : 'sticker'; // mascots are the PNGs
-    img.style.left = `${e.clientX - box.left - canvas.clientLeft}px`;
-    img.style.top = `${e.clientY - box.top - canvas.clientTop}px`;
+    // Keep the whole doodle inside the frame.
+    const half = canvas.clientWidth * (img.className.includes('wide') ? 0.13 : 0.08);
+    const clamp = (v: number, max: number) => Math.min(Math.max(v, half), max - half);
+    img.style.left = `${clamp(e.clientX - box.left - canvas.clientLeft, canvas.clientWidth)}px`;
+    img.style.top = `${clamp(e.clientY - box.top - canvas.clientTop, canvas.clientHeight)}px`;
     img.style.setProperty('--r', `${Math.round(Math.random() * 30 - 15)}deg`);
     canvas.append(img);
     const all = canvas.querySelectorAll('.sticker');
