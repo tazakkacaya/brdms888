@@ -5,6 +5,7 @@
 media:
   input: public/img
   output: /img
+  maxsize: 5MB
 
 content:
   - name: diary

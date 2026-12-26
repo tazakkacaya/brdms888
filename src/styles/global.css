@@ -495,3 +495,10 @@ main a:not(.btn):hover { background: linear-gradient(transparent 55%, var(--acce
 /* Gambar di dalam tulisan: batasi tinggi supaya poster portrait tidak memenuhi layar */
 .article .hero, .article .body img { display: block; width: auto; height: auto; max-width: 100%; max-height: min(360px, 60vh); margin-inline: auto; }
 .article .hero { margin-bottom: 24px; }
+
+/* Review: poster di kiri, teks di kanan. Di HP disusun ke bawah */
+@media (min-width: 641px) {
+  .article .rv.beside { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .article .rv.beside > .hero { margin: 0 auto; }
+  .article .rv.beside .rv-text > :first-child { margin-top: 0; }
+}

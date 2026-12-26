@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { fmtDate, byDateDesc } from '../../lib/format';
 import { TYPE_LABEL } from '../../lib/interests';
+import sharp from 'sharp';
 
 export async function getStaticPaths() {
   const items = (await getCollection('interests')).sort(byDateDesc);
@@ -11,6 +12,17 @@ export async function getStaticPaths() {
 const { item, newer, older } = Astro.props;
 const { Content } = await render(item);
 const hasReview = !!item.body && item.body.trim().length > 0;
+
+// Portrait and square covers sit beside the text; landscape ones go on top.
+let size: { width: number; height: number } | undefined;
+if (item.data.cover) {
+  const meta = await sharp(`${process.cwd()}/public${decodeURI(item.data.cover)}`).metadata().catch(() => undefined);
+  if (meta?.width && meta.height) {
+    const turned = (meta.orientation ?? 1) >= 5;
+    size = turned ? { width: meta.height, height: meta.width } : { width: meta.width, height: meta.height };
+  }
+}
+const beside = !!size && size.height >= size.width;
 ---
 <Base title={item.data.title} description={item.data.note}>
   <article class="article">
@@ -18,9 +30,14 @@ const hasReview = !!item.body && item.body.trim().length > 0;
     <p class="meta"><span class="type-tag">{TYPE_LABEL[item.data.type]}</span> {item.data.status} · {fmtDate(item.data.date)}</p>
     <h1 class:list={{ long: item.data.title.length > 18 }}>{item.data.title}</h1>
     {item.data.creator && <p class="dek">{item.data.creator}</p>}
-    {item.data.cover && <img class="hero" src={item.data.cover} alt={`Cover: ${item.data.title}`} width="800" height="600" fetchpriority="high" />}
-    <p class="lead">{item.data.note}</p>
-    {hasReview ? <div class="body"><Content /></div> : <p class="empty">Review lengkapnya belum ditulis.</p>}
+    <div class:list={['rv', { beside }]}>
+      {item.data.cover && <img class="hero" src={item.data.cover} alt={`Cover: ${item.data.title}`} width={size?.width ?? 800} height={size?.height ?? 600} fetchpriority="high" />}
+      <div class="rv-text">
+        <p class="lead">{item.data.note}</p>
+        {hasReview && <div class="body"><Content /></div>}
+        {!hasReview && !item.data.note && <p class="empty">Review lengkapnya belum ditulis.</p>}
+      </div>
+    </div>
     <nav class="album-nav" aria-label="Review lain">
       {older ? <a href={`/review/${older.id}/`}>← {older.data.title}</a> : <span></span>}
       <a href="/review/">Semua review</a>
