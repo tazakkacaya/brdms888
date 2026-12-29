@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://boredoms.id/sitemap-index.xml
