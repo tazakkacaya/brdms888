@@ -71,6 +71,13 @@ const newest = [
           <p><a class="btn ghost" href="/random/">Random entry</a></p>
         </div>
       </section>
+      <section class="panel m-visitors" aria-labelledby="v-title" data-visitors>
+        <h2 class="panel-title" id="v-title">Visitors</h2>
+        <div class="panel-body">
+          <p class="odo" role="img" aria-label="memuat jumlah pengunjung">{[...'------'].map((d) => <b>{d}</b>)}</p>
+          <ul class="flags" aria-label="Pengunjung per negara"></ul>
+        </div>
+      </section>
     </div>
 
     <div class="col">
@@ -138,6 +145,9 @@ const newest = [
 <script>
   import { canDrag, makeDraggable } from '../scripts/canvas';
   import { enableStickers } from '../scripts/stickers';
+  import { showVisitors } from '../scripts/visitors';
+  const visitors = document.querySelector<HTMLElement>('[data-visitors]');
+  if (visitors) showVisitors(visitors);
   const canvas = document.querySelector<HTMLElement>('[data-canvas]');
   if (canvas && canDrag()) {
     canvas.classList.add('is-live');

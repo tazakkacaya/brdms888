@@ -5,6 +5,7 @@
 //   GET  /api/admin/guestbook              all messages (needs Authorization: Bearer <ADMIN_TOKEN>)
 //   POST /api/admin/guestbook/:id/approve  approve one message
 //   DELETE /api/admin/guestbook/:id        delete one message
+//   POST /api/visit                        count this visitor (once per IP per day), return total + countries
 
 const SECURITY_HEADERS = {
   'x-content-type-options': 'nosniff',
@@ -120,6 +121,30 @@ async function admin(request, env, path) {
   return json({ error: 'Not found' }, 404);
 }
 
+async function visit(request, env) {
+  const origin = request.headers.get('origin');
+  const fromSite = origin === new URL(request.url).origin;
+  const bot = /bot|crawl|spider|headless|preview|curl|wget|python/i.test(request.headers.get('user-agent') ?? 'bot');
+  if (fromSite && !bot) {
+    const day = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10); // day in WIB
+    const hash = await sha256(`${day}:${await ipHashOf(request)}`);
+    const seen = await env.DB.prepare('INSERT OR IGNORE INTO visit_seen (day, ip_hash) VALUES (?, ?)').bind(day, hash).run();
+    if (seen.meta.changes) {
+      const code = request.cf?.country;
+      const country = /^[A-Z]{2}$/.test(code ?? '') && code !== 'XX' ? code : '??';
+      await env.DB.batch([
+        env.DB.prepare('INSERT INTO visit_countries (country, n) VALUES (?, 1) ON CONFLICT(country) DO UPDATE SET n = n + 1').bind(country),
+        env.DB.prepare('DELETE FROM visit_seen WHERE day < ?').bind(day),
+      ]);
+    }
+  }
+  const { results } = await env.DB.prepare('SELECT country, n FROM visit_countries ORDER BY n DESC, country').all();
+  return json({
+    total: results.reduce((sum, r) => sum + r.n, 0),
+    countries: results.filter((r) => r.country !== '??').slice(0, 9),
+  });
+}
+
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname.replace(/\/+$/, '');
@@ -128,6 +153,10 @@ export default {
         if (request.method === 'GET') return await listApproved(env);
         if (request.method === 'POST') return await create(request, env);
         return json({ error: 'Method not allowed' }, 405, { allow: 'GET, POST' });
+      }
+      if (path === '/api/visit') {
+        if (request.method === 'POST') return await visit(request, env);
+        return json({ error: 'Method not allowed' }, 405, { allow: 'POST' });
       }
       if (path.startsWith('/api/admin/')) return await admin(request, env, path);
       if (path.startsWith('/api/')) return json({ error: 'Not found' }, 404);

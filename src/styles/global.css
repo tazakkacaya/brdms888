@@ -177,7 +177,7 @@ input, textarea { font: inherit; padding: 10px 12px; border: 1px solid var(--cob
   .home .col { display: contents; }
   .home .m-canvas { order: 1; } .home .m-profile { order: 2; } .home .m-new { order: 3; }
   .home .m-photos { order: 4; } .home .m-into { order: 5; } .home .m-links { order: 6; }
-  .home .m-activity { order: 7; } .home .m-guest { order: 8; }
+  .home .m-activity { order: 7; } .home .m-guest { order: 8; } .home .m-visitors { order: 9; }
   .zine-hero { grid-template-columns: 1fr; }
   .entry-row { grid-template-columns: 1fr; gap: 4px; }
   .entry-row .go { display: none; }
@@ -502,3 +502,11 @@ main a:not(.btn):hover { background: linear-gradient(transparent 55%, var(--acce
   .article .rv.beside > .hero { margin: 0 auto; }
   .article .rv.beside .rv-text > :first-child { margin-top: 0; }
 }
+
+/* Visitor counter: angka ala blog lama + bendera per negara */
+.odo { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; }
+.odo b { font: 400 1.15rem var(--mono); background: var(--ink); color: var(--paper); padding: 3px 6px; min-width: 1.6em; text-align: center; }
+.panel .flags { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-family: var(--mono); font-size: .86rem; color: var(--ink); }
+.panel .flags:empty { display: none; }
+.flags li { display: flex; align-items: center; gap: 6px; }
+.flags img { width: 28px; height: 21px; border: 1px solid var(--ink); }
