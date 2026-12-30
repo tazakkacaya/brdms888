@@ -41,7 +41,7 @@ const albums = defineCollection({
 const interests = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/interests' }),
   schema: z.object({
-    type: z.enum(['puzzle', 'book', 'film', 'series', 'music', 'game', 'place', 'other']),
+    type: z.enum(['puzzle', 'book', 'film', 'music', 'game', 'other']),
     title: z.string(),
     creator: z.string().optional(),
     status: z.enum(['now', 'done', 'later']),

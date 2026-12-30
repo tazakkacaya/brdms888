@@ -10,19 +10,28 @@ const ROT = [-5, 4, -2, 6, -4, 3, -6, 2];
 const cols = 4;
 const rows = Math.max(1, Math.ceil(items.length / cols));
 const place = (i: number) => ({ x: 3 + (i % cols) * 24 + ((i * 5) % 4), y: 5 + Math.floor(i / cols) * (86 / rows) + ((i * 7) % 5), r: ROT[i % ROT.length] });
+// Filter chips: only categories that have at least one review, in TYPE_LABEL order.
+const cats = Object.keys(TYPE_LABEL)
+  .map((key) => ({ key, label: TYPE_LABEL[key], n: items.filter((i) => i.data.type === key).length }))
+  .filter((c) => c.n > 0);
 const hasReview = (body?: string) => !!body && body.trim().length > 0;
 ---
 <Base title="Review">
   <div class="page-head">
     <h1>Review</h1>
-    <p class="lead">Review hal-hal yang saya suka: puzzle book, buku, film, series, musik, game, dan lainnya.</p>
+    <p class="lead">Review hal-hal yang saya suka: puzzle, buku, film & series, musik, game, dan lainnya.</p>
+  </div>
+
+  <div class="chips" data-filters role="group" aria-label="Filter kategori" hidden>
+    <button type="button" class="chip" data-filter="all" aria-pressed="true">semua ({items.length})</button>
+    {cats.map((c) => <button type="button" class="chip" data-filter={c.key} aria-pressed="false">{c.label} ({c.n})</button>)}
   </div>
 
   <section class="culture-desk" data-desk aria-label="Meja review: geser kartu, klik untuk membuka catatan" style={`--rows:${rows}`}>
     {items.map((c, i) => {
       const pos = place(i);
       return (
-        <article class="cv-item cc" style={`--x:${pos.x}%;--y:${pos.y}%;--r:${pos.r}deg;--w:21%`}>
+        <article class="cv-item cc" data-type={c.data.type} style={`--x:${pos.x}%;--y:${pos.y}%;--r:${pos.r}deg;--w:21%`}>
           <img class="cc-ic" src={`/doodles/${ICON[c.data.type]}.svg`} alt="" draggable="false" width="38" height="38" />
           <span class="type-tag">{TYPE_LABEL[c.data.type]}</span>
           <span class="cc-status">{c.data.status}</span>
@@ -39,11 +48,11 @@ const hasReview = (body?: string) => !!body && body.trim().length > 0;
     <p class="cv-hint" aria-hidden="true">↖ geser kartu · klik kartu = buka catatan</p>
   </section>
 
-  <h2>Currently into</h2>
+  <h2 data-now-head>Currently into</h2>
   {now.length === 0 && <p class="empty">Lagi nggak ngikutin apa-apa.</p>}
   <div class="culture-grid">
     {now.map((c) => (
-      <article class="panel"><div class="panel-title"><span>{TYPE_LABEL[c.data.type]}</span><span>now</span></div>
+      <article class="panel" data-type={c.data.type}><div class="panel-title"><span>{TYPE_LABEL[c.data.type]}</span><span>now</span></div>
         <div class="panel-body">
           <h3><a href={`/review/${c.id}/`}>{c.data.title}</a></h3>
           {c.data.creator && <p class="meta">{c.data.creator}</p>}
@@ -57,7 +66,7 @@ const hasReview = (body?: string) => !!body && body.trim().length > 0;
   {items.length === 0 && <p class="empty">Belum ada review.</p>}
   <ul class="review-list">
     {items.map((c) => (
-      <li>
+      <li data-type={c.data.type}>
         <span class="type-tag">{TYPE_LABEL[c.data.type]}</span>
         <a href={`/review/${c.id}/`}>{c.data.title}</a>
         {c.data.creator && <span class="meta">{c.data.creator}</span>}
@@ -68,7 +77,7 @@ const hasReview = (body?: string) => !!body && body.trim().length > 0;
 </Base>
 
 <script>
-  import { canDrag, makeDraggable } from '../../scripts/canvas';
+  import { canDrag, makeDraggable, setOffset } from '../../scripts/canvas';
   const desk = document.querySelector<HTMLElement>('[data-desk]');
   if (desk && canDrag()) {
     desk.classList.add('is-live');
@@ -82,6 +91,37 @@ const hasReview = (body?: string) => !!body && body.trim().length > 0;
       card.querySelector('.cc-hit')!.addEventListener('click', (e) => { if ((e as MouseEvent).detail === 0) toggle(card); });
       // the review link inside an open card must still work with the mouse
       card.querySelector('.cc-more')?.addEventListener('pointerdown', (e) => e.stopPropagation());
+    });
+  }
+
+  // Category filter. Hidden until this script runs, so it never shows as a dead control.
+  const bar = document.querySelector<HTMLElement>('[data-filters]');
+  if (bar) {
+    bar.hidden = false;
+    const all = [...document.querySelectorAll<HTMLElement>('[data-type]')];
+    const cards = [...document.querySelectorAll<HTMLElement>('.cc[data-type]')];
+    const home = cards.map((c) => ({ x: c.style.getPropertyValue('--x'), y: c.style.getPropertyValue('--y') }));
+    const rowsAll = desk?.style.getPropertyValue('--rows') ?? '1';
+    bar.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]');
+      if (!btn) return;
+      const key = btn.dataset.filter!;
+      bar.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      all.forEach((el) => { el.hidden = key !== 'all' && el.dataset.type !== key; });
+      // a filtered desk packs the remaining cards from the top-left; "semua" restores the scatter
+      const shown = cards.filter((c) => !c.hidden);
+      const rows = Math.max(1, Math.ceil(shown.length / 4));
+      desk?.style.setProperty('--rows', key === 'all' ? rowsAll : String(rows));
+      cards.forEach((c, i) => {
+        const n = shown.indexOf(c);
+        setOffset(c, 0, 0);
+        c.style.setProperty('--x', key === 'all' || n < 0 ? home[i].x : `${3 + (n % 4) * 24}%`);
+        c.style.setProperty('--y', key === 'all' || n < 0 ? home[i].y : `${5 + Math.floor(n / 4) * (86 / rows)}%`);
+      });
+      // hide the "Currently into" block when nothing in this category is current
+      const head = document.querySelector<HTMLElement>('[data-now-head]')!;
+      const grid = head.parentElement!.querySelector<HTMLElement>('.culture-grid')!;
+      head.hidden = grid.hidden = key !== 'all' && !grid.querySelector('article:not([hidden])');
     });
   }
 </script>

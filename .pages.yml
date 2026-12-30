@@ -77,13 +77,11 @@ content:
         required: true
         options:
           values:
-            - { value: puzzle, label: Puzzle book }
+            - { value: puzzle, label: Puzzle }
             - { value: book, label: Buku }
-            - { value: film, label: Film }
-            - { value: series, label: Series }
+            - { value: film, label: Film & Series }
             - { value: music, label: Musik }
             - { value: game, label: Game }
-            - { value: place, label: Tempat }
             - { value: other, label: Lainnya }
       - { name: title, label: Judul, type: string, required: true }
       - { name: creator, label: Pembuat, type: string, description: "Penulis, sutradara, studio, artis" }

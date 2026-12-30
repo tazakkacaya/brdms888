@@ -1,5 +1,5 @@
 ---
-type: series
+type: film
 title: Gift (기프트)
 creator: Netflix
 status: now
